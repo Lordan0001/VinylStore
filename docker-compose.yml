@@ -1,0 +1,58 @@
+services:
+  ocelotgateway:
+    build:
+      context: .
+      dockerfile: OcelotGateway/Dockerfile
+    ports:
+      - "5000:8080"
+    depends_on:
+      - productservice.api
+      - identityservice.api
+  productservice.api:
+    image: ${DOCKER_REGISTRY-}productserviceapi
+    build:
+      context: .
+      dockerfile: CleanArchitecture.API/Dockerfile
+    ports:
+      - "5021:8080"
+      - "5032:8081"
+    depends_on:
+      - sqlserver2
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080;https://+:8081
+  sqlserver2:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      SA_PASSWORD: "Your_password12345"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1435:1433"
+    volumes:
+      - sqlvolume2:/var/opt/mssql
+  identityservice.api:
+    image: ${DOCKER_REGISTRY-}identityserviceapi
+    build:
+      context: .
+      dockerfile: IdentityService.API/Dockerfile
+    ports:
+      - "5024:8080"
+      - "5035:8081"
+    depends_on:
+      - authsqlserver
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080;https://+:8081
+  authsqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      SA_PASSWORD: "Your_password12345"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1436:1433"
+    volumes:
+      - authsqlvolume:/var/opt/mssql
+
+volumes:
+  sqlvolume2:
+  authsqlvolume:
