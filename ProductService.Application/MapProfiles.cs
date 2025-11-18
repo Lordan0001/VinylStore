@@ -8,10 +8,17 @@ namespace ProductService.Application
     {
         public MapProfiles()
         {
-            // CreateMap<ProductDto,Product>().ReverseMap();
-            CreateMap<ProductDto, Product>().ForMember(dest => dest.ProductId, opt => opt.Ignore());
-            CreateMap<Product, ProductDto>();
+            CreateMap<Artist, ArtistDto>();
+            CreateMap<ArtistDto, Artist>();
 
+            CreateMap<Album, AlbumDto>();
+            CreateMap<AlbumDto, Album>();
+
+            CreateMap<Stock, StockDto>();
+            CreateMap<StockDto, Stock>();
+
+            CreateMap<Vinyl, VinylDto>();
+            CreateMap<VinylDto, Vinyl>();
 
         }
     }

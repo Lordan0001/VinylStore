@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using ProductService.Domain.Models;
 
 namespace ProductService.Application.Interfaces.Repositories
 {
-    internal interface IArtistRepository
+    public interface IArtistRepository
     {
+        Task<List<Artist>> GetArtists();
+        Task<Artist> GetArtistById(Guid id);
+        Task<Artist> CreateArtist(Artist Artist);
+        Task<Artist> UpdateArtist(Artist Artist);
+        Task<Artist> DeleteArtist(Guid id);
     }
 }

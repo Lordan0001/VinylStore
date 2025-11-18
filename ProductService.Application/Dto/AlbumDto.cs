@@ -1,12 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ProductService.Application.Dto
+﻿namespace ProductService.Application.Dto
 {
-    internal class AlbumDto
+    public class AlbumDto
     {
+        public Guid Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public DateTime ReleaseDate { get; set; }
+        public Guid ArtistId { get; set; }
     }
 }

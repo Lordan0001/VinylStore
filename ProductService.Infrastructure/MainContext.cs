@@ -9,7 +9,6 @@ namespace ProductService.Infrastructure
         {
             
         }
-        public DbSet<Product> Products { get; set; }
         public DbSet<Artist> Artists { get; set; } = null!;
         public DbSet<Album> Albums { get; set; } = null!;
         public DbSet<Vinyl> Vinyls { get; set; } = null!;

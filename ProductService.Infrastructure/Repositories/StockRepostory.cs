@@ -1,12 +1,54 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.EntityFrameworkCore;
+using ProductService.Application.Interfaces.Repositories;
+using ProductService.Domain.Models;
 
 namespace ProductService.Infrastructure.Repositories
 {
-    internal class StockRepostory
+    public class StockRepository : IStockRepository
     {
+        private readonly MainContext _context;
+
+        public StockRepository(MainContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<Stock> GetStockById(Guid id)
+        {
+            return await _context.Stocks.Include(s => s.Vinyl).FirstOrDefaultAsync(s => s.Id == id);
+        }
+
+        public async Task<Stock?> GetByVinylId(Guid vinylId)
+        {
+            return await _context.Stocks.Include(s => s.Vinyl).FirstOrDefaultAsync(s => s.VinylId == vinylId);
+        }
+
+        public async Task<List<Stock>> GetStocks()
+        {
+            return await _context.Stocks.Include(s => s.Vinyl).ToListAsync();
+        }
+
+        public async Task<Stock> CreateStock(Stock stock)
+        {
+            await _context.Stocks.AddAsync(stock);
+            await _context.SaveChangesAsync();
+            return stock;
+        }
+
+        public async Task<Stock> UpdateStock(Stock stock)
+        {
+            _context.Stocks.Update(stock);
+            await _context.SaveChangesAsync();
+            return stock;
+        }
+
+        public async Task<Stock> DeleteStock(Guid id)
+        {
+            var stock = await _context.Stocks.FindAsync(id);
+
+            _context.Stocks.Remove(stock);
+            await _context.SaveChangesAsync();
+            return stock;
+        }
     }
 }

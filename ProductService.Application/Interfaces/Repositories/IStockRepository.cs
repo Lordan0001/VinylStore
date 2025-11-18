@@ -1,12 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using ProductService.Domain.Models;
 
 namespace ProductService.Application.Interfaces.Repositories
 {
-    internal interface IStockRepository
+    public interface IStockRepository
     {
+        Task<List<Stock>> GetStocks();
+        Task<Stock> GetStockById(Guid id);
+        Task<Stock> CreateStock(Stock Stock);
+        Task<Stock> UpdateStock(Stock Stock);
+        Task<Stock> DeleteStock(Guid id);
+        Task<Stock> GetByVinylId(Guid vinylId);
+
     }
 }

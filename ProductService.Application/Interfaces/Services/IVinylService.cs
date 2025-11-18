@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using ProductService.Application.Dto;
 
 namespace ProductService.Application.Interfaces.Services
 {
-    internal interface IVinnylService
+    public interface IVinylService
     {
+        Task<List<VinylDto>> GetVinyls();
+        Task<VinylDto> GetVinylById(Guid id);
+        Task<VinylDto> CreateVinyl(VinylDto Vinyl);
+        Task<VinylDto> UpdateVinyl(Guid id, VinylDto Vinyl);
+        Task<VinylDto> DeleteVinyl(Guid id);
     }
 }

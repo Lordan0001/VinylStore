@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using ProductService.Application.Dto;
 
 namespace ProductService.Application.Interfaces.Services
 {
-    internal interface IArtistService
+    public interface IArtistService
     {
+        Task<List<ArtistDto>> GetArtists();
+        Task<ArtistDto> GetArtistById(Guid id);
+        Task<ArtistDto> CreateArtist(ArtistDto Artist);
+        Task<ArtistDto> UpdateArtist(Guid id, ArtistDto Artist);
+        Task<ArtistDto> DeleteArtist(Guid id);
     }
 }

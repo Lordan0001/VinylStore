@@ -1,12 +1,49 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Microsoft.EntityFrameworkCore;
+using ProductService.Application.Interfaces.Repositories;
+using ProductService.Domain.Models;
 
 namespace ProductService.Infrastructure.Repositories
 {
-    internal class VinylRepostory
+    public class VinylRepository : IVinylRepository
     {
+        private readonly MainContext _context;
+
+        public VinylRepository(MainContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<Vinyl>> GetVinyls()
+        {
+            return await _context.Vinyls.ToListAsync();
+        }
+
+        public async Task<Vinyl> GetVinylById(Guid id)
+        {
+            return await _context.Vinyls.FirstOrDefaultAsync(v => v.Id == id);
+        }
+
+        public async Task<Vinyl> CreateVinyl(Vinyl vinyl)
+        {
+            await _context.Vinyls.AddAsync(vinyl);
+            await _context.SaveChangesAsync();
+            return vinyl;
+        }
+
+        public async Task<Vinyl> UpdateVinyl(Vinyl vinyl)
+        {
+            _context.Vinyls.Update(vinyl);
+            await _context.SaveChangesAsync();
+            return vinyl;
+        }
+
+        public async Task<Vinyl> DeleteVinyl(Guid id)
+        {
+            var vinyl = await _context.Vinyls.FindAsync(id);
+
+            _context.Vinyls.Remove(vinyl);
+            await _context.SaveChangesAsync();
+            return vinyl;
+        }
     }
 }

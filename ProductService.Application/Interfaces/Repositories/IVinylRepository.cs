@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using ProductService.Domain.Models;
 
 namespace ProductService.Application.Interfaces.Repositories
 {
-    internal interface IVinylRepository
+    public interface IVinylRepository
     {
+        Task<List<Vinyl>> GetVinyls();
+        Task<Vinyl> GetVinylById(Guid id);
+        Task<Vinyl> CreateVinyl(Vinyl Vinyl);
+        Task<Vinyl> UpdateVinyl(Vinyl Vinyl);
+        Task<Vinyl> DeleteVinyl(Guid id);
     }
 }

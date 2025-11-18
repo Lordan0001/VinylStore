@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using ProductService.Domain.Models;
 
 namespace ProductService.Application.Dto
 {
-    internal class StockDto
+    public class StockDto
     {
+        public Guid Id { get; set; }
+
+        public Guid VinylId { get; set; }
+        public int Quantity { get; set; }
     }
 }

@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using ProductService.Domain.Models;
 
 namespace ProductService.Application.Interfaces.Repositories
 {
-    internal class IAlbumRepository
+    public interface IAlbumRepository
     {
+        Task<List<Album>> GetAlbums();
+        Task<Album> GetAlbumById(Guid id);
+        Task<Album> CreateAlbum(Album Album);
+        Task<Album> UpdateAlbum(Album Album);
+        Task<Album> DeleteAlbum(Guid id);
     }
 }
