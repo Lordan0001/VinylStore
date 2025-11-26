@@ -52,7 +52,30 @@ services:
       - "1436:1433"
     volumes:
       - authsqlvolume:/var/opt/mssql
+  orderservice.api:
+    image: ${DOCKER_REGISTRY-}orderserviceapi
+    build:
+      context: .
+      dockerfile: OrderService.API/Dockerfile
+    ports:
+      - "5025:8080"
+      - "5036:8081"
+    depends_on:
+      - ordersqlserver
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080;https://+:8081
+  ordersqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      SA_PASSWORD: "Your_password123456"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1437:1433"
+    volumes:
+      - ordersqlvolume:/var/opt/mssql
 
 volumes:
   sqlvolume2:
   authsqlvolume:
+  ordersqlvolume:

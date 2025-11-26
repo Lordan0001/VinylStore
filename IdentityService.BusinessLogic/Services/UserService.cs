@@ -1,8 +1,8 @@
-﻿using AutoMapper;
-using IdentityService.BusinessLogic.Dto;
+﻿using IdentityService.BusinessLogic.Dto;
 using IdentityService.BusinessLogic.Exceptions;
 using IdentityService.BusinessLogic.Interfaces;
 using IdentityService.DataAccess.Models;
+using MapsterMapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 

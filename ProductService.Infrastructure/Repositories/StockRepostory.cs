@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ProductService.Application.Interfaces.Repositories;
 using ProductService.Domain.Models;
+using ProductService.Infrastructure.Context;
 
 namespace ProductService.Infrastructure.Repositories
 {
@@ -18,7 +19,7 @@ namespace ProductService.Infrastructure.Repositories
             return await _context.Stocks.Include(s => s.Vinyl).FirstOrDefaultAsync(s => s.Id == id);
         }
 
-        public async Task<Stock?> GetByVinylId(Guid vinylId)
+        public async Task<Stock> GetByVinylId(Guid vinylId)
         {
             return await _context.Stocks.Include(s => s.Vinyl).FirstOrDefaultAsync(s => s.VinylId == vinylId);
         }

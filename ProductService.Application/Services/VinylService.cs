@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using MapsterMapper;
 using ProductService.Application.Dto;
 using ProductService.Application.Exceptions;
 using ProductService.Application.Interfaces.Repositories;

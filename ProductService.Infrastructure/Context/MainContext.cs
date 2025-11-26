@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ProductService.Domain.Models;
 
-namespace ProductService.Infrastructure
+namespace ProductService.Infrastructure.Context
 {
     public class MainContext : DbContext
     {

@@ -1,0 +1,50 @@
+using Mapster;
+using MapsterMapper;
+using Microsoft.EntityFrameworkCore;
+using OrderService.Application.Interfaces.Repositories;
+using OrderService.Application.Interfaces.Services;
+using OrderService.Infrastructure.Context;
+using OrderService.Infrastructure.Repositories;
+using Scalar.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var config = TypeAdapterConfig.GlobalSettings;
+builder.Services.AddSingleton(config);
+builder.Services.AddScoped<IMapper, Mapper>();
+
+builder.Services.AddDbContext<MainContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddScoped<IOrderService, OrderService.Application.Services.OrderService>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+
+builder.Services.AddControllers();
+
+
+// Add services to the container.
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+
+}
+
+app.UseHttpsRedirection();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<MainContext>();
+    context.Database.Migrate();
+}
+
+app.MapControllers();
+
+app.Run();
+

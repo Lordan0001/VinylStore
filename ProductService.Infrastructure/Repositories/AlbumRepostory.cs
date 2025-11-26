@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ProductService.Application.Interfaces.Repositories;
 using ProductService.Domain.Models;
+using ProductService.Infrastructure.Context;
 
 namespace ProductService.Infrastructure.Repositories
 {
