@@ -3,6 +3,8 @@ using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using OrderService.Application.Interfaces.Repositories;
 using OrderService.Application.Interfaces.Services;
+using OrderService.Application.Options;
+using OrderService.Application.Services;
 using OrderService.Infrastructure.Context;
 using OrderService.Infrastructure.Repositories;
 using Scalar.AspNetCore;
@@ -18,6 +20,12 @@ builder.Services.AddDbContext<MainContext>(options =>
 
 builder.Services.AddScoped<IOrderService, OrderService.Application.Services.OrderService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection("RabbitMQ"));
+
+builder.Services.AddHostedService<RabbitMqConsumer>();
 
 builder.Services.AddControllers();
 

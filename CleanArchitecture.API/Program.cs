@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using ProductService.API.Middleware;
 using ProductService.Application.Interfaces.Repositories;
 using ProductService.Application.Interfaces.Services;
+using ProductService.Application.Options;
 using ProductService.Application.Services;
 using ProductService.Infrastructure.Context;
 using ProductService.Infrastructure.Repositories;
@@ -20,6 +21,11 @@ builder.Services.AddDbContext<MainContext>(options =>
 var config = TypeAdapterConfig.GlobalSettings;
 builder.Services.AddSingleton(config);
 builder.Services.AddScoped<IMapper, Mapper>();
+builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>();
+
+builder.Services.Configure<RabbitMqOptions>(
+    builder.Configuration.GetSection("RabbitMq"));
+
 
 builder.Services.AddScoped<IAlbumService, AlbumService>();
 builder.Services.AddScoped<IAlbumRepository, AlbumRepository>();

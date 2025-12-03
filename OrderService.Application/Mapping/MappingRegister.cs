@@ -11,6 +11,10 @@ namespace OrderService.Application.Mapping
             config.NewConfig<Order, OrderDto>();
             config.NewConfig<OrderDto, Order>();
 
+            config.NewConfig<UserDto, User>();
+            config.NewConfig<User, UserDto>();
+
+
         }
     }
 }

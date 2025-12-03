@@ -36,7 +36,12 @@ namespace IdentityService.BusinessLogic.Services
         public async Task<UserDto> CreateUser(UserDto userDto)
         {
             var user = _mapper.Map<ApplicationUser>(userDto);
-            await _userManager.CreateAsync(user, userDto.Password);
+            var result = await _userManager.CreateAsync(user, userDto.Password);
+
+            if (!result.Succeeded)
+            {
+                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
+            }
             return _mapper.Map<UserDto>(user);
         }
 
