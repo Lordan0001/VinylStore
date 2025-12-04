@@ -5,6 +5,7 @@ using OrderService.Application.Interfaces.Repositories;
 using OrderService.Application.Interfaces.Services;
 using OrderService.Application.Options;
 using OrderService.Application.Services;
+using OrderService.Application.Services.MessageHandlers;
 using OrderService.Infrastructure.Context;
 using OrderService.Infrastructure.Repositories;
 using Scalar.AspNetCore;
@@ -24,7 +25,8 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection("RabbitMQ"));
-
+builder.Services.AddSingleton<OrderMessageHandler>();
+builder.Services.AddSingleton<UserMessageHandler>();
 builder.Services.AddHostedService<RabbitMqConsumer>();
 
 builder.Services.AddControllers();

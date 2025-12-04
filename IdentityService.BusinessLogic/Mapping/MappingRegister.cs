@@ -9,10 +9,8 @@ namespace IdentityService.BusinessLogic.Mapping
         public void Register(TypeAdapterConfig config)
         {
             config.NewConfig<ApplicationUser, UserDto>().TwoWays();
-
-            //config.NewConfig<ApplicationUser, UserDto>();
-            //config.NewConfig<UserDto, ApplicationUser>();
-
+            config.NewConfig<ApplicationUser, RequestUserDto>().TwoWays();
+            config.NewConfig<UserDto, RequestUserDto>().TwoWays();
         }
     }
 }

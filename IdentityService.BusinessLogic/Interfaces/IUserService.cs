@@ -4,10 +4,10 @@ namespace IdentityService.BusinessLogic.Interfaces
 {
     public interface IUserService
     {
-        public Task<UserDto> GetUserById(string id);
-        public Task<List<UserDto>> GetUsers();
+        public Task<RequestUserDto> GetUserById(string id);
+        public Task<List<RequestUserDto>> GetUsers();
         public Task<UserDto> CreateUser(UserDto usertDto);
-        public Task<UserDto> UpdateUser(UserDto usertDto);
-        public Task<UserDto> DeleteUser(string id);
+        public Task<RequestUserDto> UpdateUser(RequestUserDto usertDto);
+        public Task<string> DeleteUser(string id);
     }
 }

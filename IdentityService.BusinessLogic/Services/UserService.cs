@@ -12,25 +12,26 @@ namespace IdentityService.BusinessLogic.Services
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IMapper _mapper;
-        public UserService(UserManager<ApplicationUser> userManager, IMapper mapper)
+        private readonly IRabbitMqPublisher _rabbitMqPublisher;
+        public UserService(UserManager<ApplicationUser> userManager, IMapper mapper, IRabbitMqPublisher rabbitMqPublisher)
         {
             _userManager = userManager;
             _mapper = mapper;
+            _rabbitMqPublisher = rabbitMqPublisher;
         }
-        public async Task<List<UserDto>> GetUsers()
+
+        public async Task<List<RequestUserDto>> GetUsers()
         {
             var users = await _userManager.Users.ToListAsync();
-            return _mapper.Map<List<UserDto>>(users);
+            return _mapper.Map<List<RequestUserDto>>(users);
         }
 
-        public async Task<UserDto> GetUserById(string id)
+        public async Task<RequestUserDto> GetUserById(string id)
         {
-            var user = _userManager.FindByIdAsync(id);
+            var user = await _userManager.FindByIdAsync(id)
+                ?? throw new NotFoundException(UserErrorMessages.UserNotFound(id));
 
-            if (user == null)
-                throw new NotFoundException($"User with id '{id}' was not found.");
-
-            return _mapper.Map<UserDto>(user);
+            return _mapper.Map<RequestUserDto>(user);
         }
 
         public async Task<UserDto> CreateUser(UserDto userDto)
@@ -39,30 +40,41 @@ namespace IdentityService.BusinessLogic.Services
             var result = await _userManager.CreateAsync(user, userDto.Password);
 
             if (!result.Succeeded)
-            {
-                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
-            }
+                throw new ValidationException(UserErrorMessages.FailedToCreateUser(
+                    string.Join("; ", result.Errors.Select(e => e.Description))));
+
+            var requestUserDto = _mapper.Map<RequestUserDto>(user);
+            await _rabbitMqPublisher.PublishAsync(requestUserDto);//push to rabbit
+
             return _mapper.Map<UserDto>(user);
         }
 
-        public async Task<UserDto> UpdateUser(UserDto userDto)
+        public async Task<RequestUserDto> UpdateUser(RequestUserDto userDto)
         {
-            var user = _mapper.Map<ApplicationUser>(userDto);
-            //var exixstingUser = await _userManager.FindByIdAsync(user.Id);
-            await _userManager.UpdateAsync(user); // see if works
-            return _mapper.Map<UserDto>(user);
+            var existingUser = await _userManager.FindByIdAsync(userDto.Id.ToString())
+                  ?? throw new NotFoundException(UserErrorMessages.UserUpdateNotFound(userDto.Id.ToString()));
+
+            _mapper.Map(userDto, existingUser);
+
+            var result = await _userManager.UpdateAsync(existingUser);
+            if (!result.Succeeded)
+                throw new ValidationException(UserErrorMessages.FailedToUpdateUser(
+                    string.Join("; ", result.Errors.Select(e => e.Description))));
+
+            return _mapper.Map<RequestUserDto>(existingUser);
         }
 
-        public async Task<UserDto> DeleteUser(string id)
+        public async Task<string> DeleteUser(string id)
         {
-            var user = await _userManager.FindByIdAsync(id);
+            var user = await _userManager.FindByIdAsync(id)
+                 ?? throw new NotFoundException(UserErrorMessages.UserNotFound(id));
 
-            if (user == null)
-                throw new NotFoundException($"User with id '{id}' was not found.");
+            var result = await _userManager.DeleteAsync(user);
+            if (!result.Succeeded)
+                throw new ValidationException(UserErrorMessages.FailedToDeleteUser(
+                    string.Join("; ", result.Errors.Select(e => e.Description))));
 
-            var deletedUser = await _userManager.DeleteAsync(user);
-            return _mapper.Map<UserDto>(deletedUser);
-
+            return $"User with id '{id}' has been successfully deleted.";
         }
     }
 }

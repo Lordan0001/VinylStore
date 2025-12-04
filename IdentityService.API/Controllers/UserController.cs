@@ -17,7 +17,7 @@ namespace IdentityService.API.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpGet("users")]
-        public async Task<ActionResult<List<UserDto>>> GetUsers()
+        public async Task<ActionResult<List<RequestUserDto>>> GetUsers()
         {
             var users = await _userService.GetUsers();
             return users;
@@ -25,7 +25,7 @@ namespace IdentityService.API.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpGet("users/{id}")]
-        public async Task<ActionResult<UserDto>> GetUserById(string id)
+        public async Task<ActionResult<RequestUserDto>> GetUserById(string id)
         {
             var users = await _userService.GetUserById(id);
             return users;
@@ -41,7 +41,7 @@ namespace IdentityService.API.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpPut("users")]
-        public async Task<ActionResult<UserDto>> UpdateUser(UserDto userDto)
+        public async Task<ActionResult<RequestUserDto>> UpdateUser(RequestUserDto userDto)
         {
             var users = await _userService.UpdateUser(userDto);
             return users;
@@ -49,7 +49,7 @@ namespace IdentityService.API.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpDelete("users/{id}")]
-        public async Task<ActionResult<UserDto>> DeleteUserById(string id)
+        public async Task<ActionResult<string>> DeleteUserById(string id)
         {
             var users = await _userService.DeleteUser(id);
             return users;

@@ -1,6 +1,7 @@
 using IdentityService.API.Middleware;
 using IdentityService.API.Seeders;
 using IdentityService.BusinessLogic.Interfaces;
+using IdentityService.BusinessLogic.Options;
 using IdentityService.BusinessLogic.Services;
 using IdentityService.DataAccess.Context;
 using IdentityService.DataAccess.Models;
@@ -28,6 +29,10 @@ builder.Services.AddScoped<IMapper, Mapper>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddSingleton<IRabbitMqPublisher, RabbitMqPublisher>();
+
+builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection("RabbitMq"));
+
 
 builder.Services.AddAuthentication(options =>
 {

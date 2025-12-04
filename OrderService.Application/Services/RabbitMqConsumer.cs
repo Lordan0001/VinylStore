@@ -1,29 +1,27 @@
-﻿using MapsterMapper;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+﻿using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
-using OrderService.Application.Dto;
-using OrderService.Application.Interfaces.Repositories;
+using OrderService.Application.Interfaces.Services;
 using OrderService.Application.Options;
-using OrderService.Domain.Models;
+using OrderService.Application.Services.MessageHandlers;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
-using System.Text;
-using System.Text.Json;
 
 namespace OrderService.Application.Services
 {
     public class RabbitMqConsumer : BackgroundService
     {
         private readonly RabbitMqOptions _config;
-        private readonly IServiceScopeFactory _scopeFactory;
+        private readonly IQueueMessageHandler _orderHandler;
+        private readonly IQueueMessageHandler _userHandler;
+
         private IConnection? _connection;
         private IChannel? _channel;
 
-        public RabbitMqConsumer(IOptions<RabbitMqOptions> options, IServiceScopeFactory scopeFactory)
+        public RabbitMqConsumer(IOptions<RabbitMqOptions> options, OrderMessageHandler orderHandler, UserMessageHandler userHandler)
         {
             _config = options.Value;
-            _scopeFactory = scopeFactory;
+            _orderHandler = orderHandler;
+            _userHandler = userHandler;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -39,51 +37,39 @@ namespace OrderService.Application.Services
             _connection = await factory.CreateConnectionAsync();
             _channel = await _connection.CreateChannelAsync();
 
-            await _channel.QueueDeclareAsync(
-                queue: _config.QueueName,
+            await DeclareQueue(_config.OrderQueue, stoppingToken);
+            await DeclareQueue(_config.UserQueue, stoppingToken);
+
+            // CONSUMER 1 — ORDERS
+            var orderConsumer = new AsyncEventingBasicConsumer(_channel);
+            orderConsumer.ReceivedAsync += async (_, args) =>
+            {
+                await _orderHandler.HandleAsync(args, _channel);
+            };
+
+            // CONSUMER 2 — USER 
+            var userConsumer = new AsyncEventingBasicConsumer(_channel);
+            userConsumer.ReceivedAsync += async (_, args) =>
+            {
+                await _userHandler.HandleAsync(args, _channel);
+            };
+
+            await _channel.BasicConsumeAsync(_config.OrderQueue, false, orderConsumer);
+            await _channel.BasicConsumeAsync(_config.UserQueue, false, userConsumer);
+
+            await Task.Delay(Timeout.Infinite, stoppingToken);
+        }
+
+        private async Task DeclareQueue(string name, CancellationToken token)
+        {
+            await _channel!.QueueDeclareAsync(
+                queue: name,
                 durable: true,
                 exclusive: false,
                 autoDelete: false,
                 arguments: null,
-                cancellationToken: stoppingToken
+                cancellationToken: token
             );
-
-            var consumer = new AsyncEventingBasicConsumer(_channel);
-
-            consumer.ReceivedAsync += async (sender, args) =>
-            {
-                using var scope = _scopeFactory.CreateScope();
-
-                try
-                {
-                    var json = Encoding.UTF8.GetString(args.Body.ToArray());
-                    Console.WriteLine($"[Consumer] Received: {json}");
-
-                    var mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
-                    var repo = scope.ServiceProvider.GetRequiredService<IOrderRepository>();
-
-                    var dto = JsonSerializer.Deserialize<OrderDto>(json);
-                    var order = mapper.Map<Order>(dto);
-
-                    await repo.CreateOrder(order);
-
-                    await _channel.BasicAckAsync(args.DeliveryTag, multiple: false);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"[Consumer] Error: {ex.Message}");
-                    await _channel.BasicNackAsync(args.DeliveryTag, multiple: false, requeue: true);
-                }
-            };
-
-            await _channel.BasicConsumeAsync(
-                queue: _config.QueueName,
-                autoAck: false,
-                consumer: consumer,
-                cancellationToken: stoppingToken
-            );
-
-            await Task.Delay(Timeout.Infinite, stoppingToken);
         }
 
         public override void Dispose()
