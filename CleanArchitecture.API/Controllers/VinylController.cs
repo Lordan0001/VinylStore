@@ -18,35 +18,35 @@ namespace ProductService.API.Controllers
         [HttpGet("vinyls/{id:guid}")]
         public async Task<ActionResult<VinylDto>> GetVinylById(Guid id)
         {
-            var vinyl = await _vinylService.GetVinylById(id);
+            var vinyl = await _vinylService.GetVinylByIdAsync(id);
             return Ok(vinyl);
         }
 
         [HttpGet("vinyls")]
         public async Task<ActionResult<List<VinylDto>>> GetVinyls()
         {
-            var vinyls = await _vinylService.GetVinyls();
+            var vinyls = await _vinylService.GetVinylsAsync();
             return Ok(vinyls);
         }
 
         [HttpPost("vinyls")]
         public async Task<ActionResult<VinylDto>> CreateVinyl(VinylDto vinylDto)
         {
-            var createdVinyl = await _vinylService.CreateVinyl(vinylDto);
+            var createdVinyl = await _vinylService.CreateVinylAsync(vinylDto);
             return Ok(createdVinyl);
         }
 
         [HttpPut("vinyls/{id:guid}")]
         public async Task<ActionResult<VinylDto>> UpdateVinyl(Guid id, VinylDto vinylDto)
         {
-            var updatedVinyl = await _vinylService.UpdateVinyl(id, vinylDto);
+            var updatedVinyl = await _vinylService.UpdateVinylAsync(id, vinylDto);
             return Ok(updatedVinyl);
         }
 
         [HttpDelete("vinyls/{id:guid}")]
         public async Task<ActionResult> DeleteVinyl(Guid id)
         {
-            var deletedVinyl = await _vinylService.DeleteVinyl(id);
+            var deletedVinyl = await _vinylService.DeleteVinylAsync(id);
             return Ok(deletedVinyl);
         }
     }

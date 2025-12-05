@@ -4,10 +4,10 @@ namespace ProductService.Application.Interfaces.Services
 {
     public interface IAlbumService
     {
-        Task<List<AlbumDto>> GetAlbums();
-        Task<AlbumDto> GetAlbumById(Guid id);
-        Task<AlbumDto> CreateAlbum(AlbumDto Album);
-        Task<AlbumDto> UpdateAlbum(Guid id, AlbumDto Album);
-        Task<AlbumDto> DeleteAlbum(Guid id);
+        Task<List<AlbumDto>> GetAlbumsAsync();
+        Task<AlbumDto> GetAlbumByIdAsync(Guid id);
+        Task<AlbumDto> CreateAlbumAsync(AlbumDto Album);
+        Task<AlbumDto> UpdateAlbumAsync(Guid id, AlbumDto Album);
+        Task<AlbumDto> DeleteAlbumAsync(Guid id);
     }
 }

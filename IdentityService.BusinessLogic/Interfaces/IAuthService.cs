@@ -4,9 +4,9 @@ namespace IdentityService.BusinessLogic.Interfaces
 {
     public interface IAuthService
     {
-        public Task<AuthTokensDto> Register(UserDto usertDto);
-        public Task<AuthTokensDto> Login(LoginDto loginDto);
-        public Task<AuthTokensDto> RefreshAccessToken(RefreshRequestDto refreshToken);
+        public Task<AuthTokensDto> RegisterAsync(UserDto usertDto);
+        public Task<AuthTokensDto> LoginAsync(LoginDto loginDto);
+        public Task<AuthTokensDto> RefreshAccessTokenAsync(RefreshRequestDto refreshToken);
 
 
     }

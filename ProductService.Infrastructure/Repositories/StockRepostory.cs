@@ -14,36 +14,36 @@ namespace ProductService.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<Stock> GetStockById(Guid id)
+        public async Task<Stock> GetStockByIdAsync(Guid id)
         {
             return await _context.Stocks.Include(s => s.Vinyl).FirstOrDefaultAsync(s => s.Id == id);
         }
 
-        public async Task<Stock> GetByVinylId(Guid vinylId)
+        public async Task<Stock> GetByVinylIdAsync(Guid vinylId)
         {
             return await _context.Stocks.Include(s => s.Vinyl).FirstOrDefaultAsync(s => s.VinylId == vinylId);
         }
 
-        public async Task<List<Stock>> GetStocks()
+        public async Task<List<Stock>> GetStocksAsync()
         {
             return await _context.Stocks.Include(s => s.Vinyl).ToListAsync();
         }
 
-        public async Task<Stock> CreateStock(Stock stock)
+        public async Task<Stock> CreateStockAsync(Stock stock)
         {
             await _context.Stocks.AddAsync(stock);
             await _context.SaveChangesAsync();
             return stock;
         }
 
-        public async Task<Stock> UpdateStock(Stock stock)
+        public async Task<Stock> UpdateStockAsync(Stock stock)
         {
             _context.Stocks.Update(stock);
             await _context.SaveChangesAsync();
             return stock;
         }
 
-        public async Task<Stock> DeleteStock(Guid id)
+        public async Task<Stock> DeleteStockAsync(Guid id)
         {
             var stock = await _context.Stocks.FindAsync(id);
 

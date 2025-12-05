@@ -25,7 +25,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
 
 var config = TypeAdapterConfig.GlobalSettings;
 builder.Services.AddSingleton(config);
-builder.Services.AddScoped<IMapper, Mapper>(); 
+builder.Services.AddScoped<IMapper, Mapper>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();

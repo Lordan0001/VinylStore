@@ -18,35 +18,35 @@ namespace ProductService.API.Controllers
         [HttpGet("albums/{id:guid}")]
         public async Task<ActionResult<AlbumDto>> GetAlbumById(Guid id)
         {
-            var album = await _albumService.GetAlbumById(id);
+            var album = await _albumService.GetAlbumByIdAsync(id);
             return Ok(album);
         }
 
         [HttpGet("albums")]
         public async Task<ActionResult<List<AlbumDto>>> GetAlbums()
         {
-            var albums = await _albumService.GetAlbums();
+            var albums = await _albumService.GetAlbumsAsync();
             return Ok(albums);
         }
 
         [HttpPost("albums")]
         public async Task<ActionResult<AlbumDto>> CreateAlbum(AlbumDto albumDto)
         {
-            var createdAlbum = await _albumService.CreateAlbum(albumDto);
+            var createdAlbum = await _albumService.CreateAlbumAsync(albumDto);
             return Ok(createdAlbum);
         }
 
         [HttpPut("albums/{id:guid}")]
         public async Task<ActionResult<AlbumDto>> UpdateAlbum(Guid id, AlbumDto albumDto)
         {
-            var updatedAlbum = await _albumService.UpdateAlbum(id, albumDto);
+            var updatedAlbum = await _albumService.UpdateAlbumAsync(id, albumDto);
             return Ok(updatedAlbum);
         }
 
         [HttpDelete("albums/{id:guid}")]
         public async Task<ActionResult> DeleteAlbum(Guid id)
         {
-            var deletedAlbum = await _albumService.DeleteAlbum(id);
+            var deletedAlbum = await _albumService.DeleteAlbumAsync(id);
             return Ok(deletedAlbum);
         }
     }

@@ -19,63 +19,63 @@ namespace ProductService.Application.Services
             _mapper = mapper;
         }
 
-        public async Task<List<StockDto>> GetStocks()
+        public async Task<List<StockDto>> GetStocksAsync()
         {
-            var stocks = await _stockRepository.GetStocks();
+            var stocks = await _stockRepository.GetStocksAsync();
             return _mapper.Map<List<StockDto>>(stocks);
         }
-        public async Task<StockDto> GetStockById(Guid vinylId)
+        public async Task<StockDto> GetStockByIdAsync(Guid vinylId)
         {
-            var stock = await _stockRepository.GetStockById(vinylId);
+            var stock = await _stockRepository.GetStockByIdAsync(vinylId);
 
             if (stock == null)
                 throw new NotFoundException($"Stock for vinyl '{vinylId}' not found.");
 
             return _mapper.Map<StockDto>(stock);
         }
-        public async Task<StockDto> GetByVinylId(Guid vinylId)
+        public async Task<StockDto> GetByVinylIdAsync(Guid vinylId)
         {
-            var stock = await _stockRepository.GetByVinylId(vinylId);
+            var stock = await _stockRepository.GetByVinylIdAsync(vinylId);
 
             if (stock == null)
                 throw new NotFoundException($"Stock for vinyl '{vinylId}' not found.");
 
             return _mapper.Map<StockDto>(stock);
         }
-        public async Task<StockDto> CreateStock(StockDto stockDto)
+        public async Task<StockDto> CreateStockAsync(StockDto stockDto)
         {
             var stock = _mapper.Map<Stock>(stockDto);
 
-            var created = await _stockRepository.CreateStock(stock);
+            var created = await _stockRepository.CreateStockAsync(stock);
 
             return _mapper.Map<StockDto>(created);
         }
 
-        public async Task<StockDto> UpdateStock(Guid id, StockDto stockDto)
+        public async Task<StockDto> UpdateStockAsync(Guid id, StockDto stockDto)
         {
-            var existing = await _stockRepository.GetStockById(id);
+            var existing = await _stockRepository.GetStockByIdAsync(id);
 
             if (existing == null)
                 throw new NotFoundException($"Stock with id '{id}' not found.");
 
             var updatedEntity = _mapper.Map(stockDto, existing);
 
-            var updated = await _stockRepository.UpdateStock(updatedEntity);
+            var updated = await _stockRepository.UpdateStockAsync(updatedEntity);
 
             return _mapper.Map<StockDto>(updated);
         }
-        public async Task<StockDto> DeleteStock(Guid id)
+        public async Task<StockDto> DeleteStockAsync(Guid id)
         {
-            var deleted = await _stockRepository.DeleteStock(id);
+            var deleted = await _stockRepository.DeleteStockAsync(id);
 
             if (deleted == null)
                 throw new NotFoundException($"Stock with id '{id}' not found.");
 
             return _mapper.Map<StockDto>(deleted);
         }
-        public async Task<bool> TryDecrease(Guid vinylId, int amount)
+        public async Task<bool> TryDecreaseAsync(Guid vinylId, int amount)
         {
-            var stock = await _stockRepository.GetByVinylId(vinylId);
+            var stock = await _stockRepository.GetByVinylIdAsync(vinylId);
 
             if (stock == null)
                 throw new NotFoundException($"Stock for vinyl '{vinylId}' not found.");
@@ -90,26 +90,26 @@ namespace ProductService.Application.Services
             }
             catch (InvalidOperationException)
             {
-                return false; 
+                return false;
             }
 
-            await _stockRepository.UpdateStock(stock);
+            await _stockRepository.UpdateStockAsync(stock);
             return true;
         }
 
-        public async Task Increase(Guid vinylId, int amount)
+        public async Task IncreaseAsync(Guid vinylId, int amount)
         {
             if (amount <= 0)
                 throw new DomainException("Amount must be > 0");
 
-            var stock = await _stockRepository.GetByVinylId(vinylId);
+            var stock = await _stockRepository.GetByVinylIdAsync(vinylId);
 
             if (stock == null)
                 throw new NotFoundException($"Stock for vinyl '{vinylId}' not found.");
 
             stock.Quantity += amount;
 
-            await _stockRepository.UpdateStock(stock);
+            await _stockRepository.UpdateStockAsync(stock);
         }
 
     }

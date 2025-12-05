@@ -20,13 +20,13 @@ namespace IdentityService.BusinessLogic.Services
             _rabbitMqPublisher = rabbitMqPublisher;
         }
 
-        public async Task<List<RequestUserDto>> GetUsers()
+        public async Task<List<RequestUserDto>> GetUsersAsync()
         {
             var users = await _userManager.Users.ToListAsync();
             return _mapper.Map<List<RequestUserDto>>(users);
         }
 
-        public async Task<RequestUserDto> GetUserById(string id)
+        public async Task<RequestUserDto> GetUserByIdAsync(string id)
         {
             var user = await _userManager.FindByIdAsync(id)
                 ?? throw new NotFoundException(UserErrorMessages.UserNotFound(id));
@@ -34,7 +34,7 @@ namespace IdentityService.BusinessLogic.Services
             return _mapper.Map<RequestUserDto>(user);
         }
 
-        public async Task<UserDto> CreateUser(UserDto userDto)
+        public async Task<UserDto> CreateUserAsync(UserDto userDto)
         {
             var user = _mapper.Map<ApplicationUser>(userDto);
             var result = await _userManager.CreateAsync(user, userDto.Password);
@@ -49,7 +49,7 @@ namespace IdentityService.BusinessLogic.Services
             return _mapper.Map<UserDto>(user);
         }
 
-        public async Task<RequestUserDto> UpdateUser(RequestUserDto userDto)
+        public async Task<RequestUserDto> UpdateUserAsync(RequestUserDto userDto)
         {
             var existingUser = await _userManager.FindByIdAsync(userDto.Id.ToString())
                   ?? throw new NotFoundException(UserErrorMessages.UserUpdateNotFound(userDto.Id.ToString()));
@@ -64,7 +64,7 @@ namespace IdentityService.BusinessLogic.Services
             return _mapper.Map<RequestUserDto>(existingUser);
         }
 
-        public async Task<string> DeleteUser(string id)
+        public async Task<string> DeleteUserAsync(string id)
         {
             var user = await _userManager.FindByIdAsync(id)
                  ?? throw new NotFoundException(UserErrorMessages.UserNotFound(id));

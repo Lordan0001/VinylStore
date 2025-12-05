@@ -4,15 +4,15 @@ namespace ProductService.Application.Interfaces.Services
 {
     public interface IStockService
     {
-        Task<List<StockDto>> GetStocks();
-        Task<StockDto> GetStockById(Guid id);
-        Task<StockDto> CreateStock(StockDto Stock);
-        Task<StockDto> UpdateStock(Guid id, StockDto Stock);
-        Task<StockDto> DeleteStock(Guid id);
+        Task<List<StockDto>> GetStocksAsync();
+        Task<StockDto> GetStockByIdAsync(Guid id);
+        Task<StockDto> CreateStockAsync(StockDto Stock);
+        Task<StockDto> UpdateStockAsync(Guid id, StockDto Stock);
+        Task<StockDto> DeleteStockAsync(Guid id);
 
-        Task<StockDto> GetByVinylId(Guid vinylId);
-        Task<bool> TryDecrease(Guid vinylId, int amount);
-        Task Increase(Guid vinylId, int amount);
+        Task<StockDto> GetByVinylIdAsync(Guid vinylId);
+        Task<bool> TryDecreaseAsync(Guid vinylId, int amount);
+        Task IncreaseAsync(Guid vinylId, int amount);
 
 
     }

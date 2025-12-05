@@ -4,10 +4,10 @@ namespace OrderService.Application.Interfaces.Repositories
 {
     public interface IOrderRepository
     {
-        Task<List<Order>> GetAllOrders();
-        Task<Order> GetOrderById(Guid id);
-        Task<Order> CreateOrder(Order Order);
-        Task<Order> UpdateOrder(Order Order);
-        Task<Order> DeleteOrder(Guid id);
+        Task<List<Order>> GetAllOrdersAsync();
+        Task<Order> GetOrderByIdAsync(Guid id);
+        Task<Order> CreateOrderAsync(Order Order);
+        Task<Order> UpdateOrderAsync(Order Order);
+        Task<Order> DeleteOrderAsync(Guid id);
     }
 }

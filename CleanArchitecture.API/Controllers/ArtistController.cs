@@ -18,35 +18,35 @@ namespace ProductService.API.Controllers
         [HttpGet("artists/{id:guid}")]
         public async Task<ActionResult<ArtistDto>> GetArtistById(Guid id)
         {
-            var artist = await _artistService.GetArtistById(id);
+            var artist = await _artistService.GetArtistByIdAsync(id);
             return Ok(artist);
         }
 
         [HttpGet("artists")]
         public async Task<ActionResult<List<ArtistDto>>> GetArtists()
         {
-            var artists = await _artistService.GetArtists();
+            var artists = await _artistService.GetArtistsAsync();
             return Ok(artists);
         }
 
         [HttpPost("artists")]
         public async Task<ActionResult<ArtistDto>> CreateArtist(ArtistDto artistDto)
         {
-            var createdArtist = await _artistService.CreateArtist(artistDto);
+            var createdArtist = await _artistService.CreateArtistAsync(artistDto);
             return Ok(createdArtist);
         }
 
         [HttpPut("artists/{id:guid}")]
         public async Task<ActionResult<ArtistDto>> UpdateArtist(Guid id, ArtistDto artistDto)
         {
-            var updatedArtist = await _artistService.UpdateArtist(id, artistDto);
+            var updatedArtist = await _artistService.UpdateArtistAsync(id, artistDto);
             return Ok(updatedArtist);
         }
 
         [HttpDelete("artists/{id:guid}")]
         public async Task<ActionResult> DeleteArtist(Guid id)
         {
-            var deletedArtist = await _artistService.DeleteArtist(id);
+            var deletedArtist = await _artistService.DeleteArtistAsync(id);
             return Ok(deletedArtist);
         }
     }

@@ -18,19 +18,19 @@ namespace IdentityService.API.Controllers
         [HttpPost("register")]
         public async Task<ActionResult<AuthTokensDto>> Register(UserDto dto)
         {
-            return await _auth.Register(dto);
+            return await _auth.RegisterAsync(dto);
         }
 
         [HttpPost("login")]
         public async Task<ActionResult<AuthTokensDto>> Login(LoginDto dto)
         {
-            return await _auth.Login(dto);
+            return await _auth.LoginAsync(dto);
         }
 
         [HttpPost("refresh")]
         public async Task<ActionResult<AuthTokensDto>> Refresh(RefreshRequestDto token)
         {
-            return await _auth.RefreshAccessToken(token);
+            return await _auth.RefreshAccessTokenAsync(token);
         }
     }
 }

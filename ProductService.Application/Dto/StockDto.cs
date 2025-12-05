@@ -1,6 +1,4 @@
-﻿using ProductService.Domain.Models;
-
-namespace ProductService.Application.Dto
+﻿namespace ProductService.Application.Dto
 {
     public class StockDto
     {

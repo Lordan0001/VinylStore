@@ -34,7 +34,7 @@ namespace OrderService.Application.Services.MessageHandlers
 
                 var dto = JsonSerializer.Deserialize<OrderDto>(json);
                 var order = mapper.Map<Order>(dto);
-                await repo.CreateOrder(order);
+                await repo.CreateOrderAsync(order);
 
                 await channel.BasicAckAsync(args.DeliveryTag, false);
             }

@@ -27,7 +27,7 @@ namespace IdentityService.BusinessLogic.Services
             _rabbitMqPublisher = rabbitMqPublisher;
         }
 
-        public async Task<AuthTokensDto> Register(UserDto userDto)
+        public async Task<AuthTokensDto> RegisterAsync(UserDto userDto)
         {
             var user = _mapper.Map<ApplicationUser>(userDto);
 
@@ -53,7 +53,7 @@ namespace IdentityService.BusinessLogic.Services
             };
         }
 
-        public async Task<AuthTokensDto> Login(LoginDto dto)
+        public async Task<AuthTokensDto> LoginAsync(LoginDto dto)
         {
             var user = await _userManager.Users
                 .Include(x => x.RefreshToken)
@@ -87,7 +87,7 @@ namespace IdentityService.BusinessLogic.Services
             };
         }
 
-        public async Task<AuthTokensDto> RefreshAccessToken(RefreshRequestDto refreshTokendto)
+        public async Task<AuthTokensDto> RefreshAccessTokenAsync(RefreshRequestDto refreshTokendto)
         {
             var refresh = await _context.Set<RefreshToken>()
                 .Include(x => x.User)

@@ -14,31 +14,31 @@ namespace ProductService.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<List<Artist>> GetArtists()
+        public async Task<List<Artist>> GetArtistsAsync()
         {
             return await _context.Artists.ToListAsync();
         }
 
-        public async Task<Artist> GetArtistById(Guid id)
+        public async Task<Artist> GetArtistByIdAsync(Guid id)
         {
             return await _context.Artists.FirstOrDefaultAsync(a => a.Id == id);
         }
 
-        public async Task<Artist> CreateArtist(Artist artist)
+        public async Task<Artist> CreateArtistAsync(Artist artist)
         {
             await _context.Artists.AddAsync(artist);
             await _context.SaveChangesAsync();
             return artist;
         }
 
-        public async Task<Artist> UpdateArtist(Artist artist)
+        public async Task<Artist> UpdateArtistAsync(Artist artist)
         {
             _context.Artists.Update(artist);
             await _context.SaveChangesAsync();
             return artist;
         }
 
-        public async Task<Artist> DeleteArtist(Guid id)
+        public async Task<Artist> DeleteArtistAsync(Guid id)
         {
             var artist = await _context.Artists.FindAsync(id);
 

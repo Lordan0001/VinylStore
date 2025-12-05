@@ -18,9 +18,9 @@ namespace ProductService.Application.Services
             _mapper = mapper;
         }
 
-        public async Task<VinylDto> GetVinylById(Guid id)
+        public async Task<VinylDto> GetVinylByIdAsync(Guid id)
         {
-            var vinyl = await _vinylRepository.GetVinylById(id);
+            var vinyl = await _vinylRepository.GetVinylByIdAsync(id);
 
             if (vinyl == null)
                 throw new NotFoundException($"Vinyl with id '{id}' was not found.");
@@ -28,31 +28,31 @@ namespace ProductService.Application.Services
             return _mapper.Map<VinylDto>(vinyl);
         }
 
-        public async Task<List<VinylDto>> GetVinyls()
+        public async Task<List<VinylDto>> GetVinylsAsync()
         {
-            var vinyls = await _vinylRepository.GetVinyls();
+            var vinyls = await _vinylRepository.GetVinylsAsync();
             return _mapper.Map<List<VinylDto>>(vinyls);
         }
 
-        public async Task<VinylDto> CreateVinyl(VinylDto dto)
+        public async Task<VinylDto> CreateVinylAsync(VinylDto dto)
         {
             var vinyl = _mapper.Map<Vinyl>(dto);
-            var created = await _vinylRepository.CreateVinyl(vinyl);
+            var created = await _vinylRepository.CreateVinylAsync(vinyl);
             return _mapper.Map<VinylDto>(created);
         }
 
-        public async Task<VinylDto> UpdateVinyl(Guid id, VinylDto dto)
+        public async Task<VinylDto> UpdateVinylAsync(Guid id, VinylDto dto)
         {
             var vinyl = _mapper.Map<Vinyl>(dto);
             vinyl.Id = id;
 
-            var updated = await _vinylRepository.UpdateVinyl(vinyl);
+            var updated = await _vinylRepository.UpdateVinylAsync(vinyl);
             return _mapper.Map<VinylDto>(updated);
         }
 
-        public async Task<VinylDto> DeleteVinyl(Guid id)
+        public async Task<VinylDto> DeleteVinylAsync(Guid id)
         {
-            var deleted = await _vinylRepository.DeleteVinyl(id);
+            var deleted = await _vinylRepository.DeleteVinylAsync(id);
 
             if (deleted == null)
                 throw new NotFoundException($"Vinyl with id '{id}' was not found.");

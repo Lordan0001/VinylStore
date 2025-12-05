@@ -7,7 +7,7 @@ namespace ProductService.Infrastructure.Context
     {
         public MainContext(DbContextOptions<MainContext> options) : base(options)
         {
-            
+
         }
         public DbSet<Artist> Artists { get; set; } = null!;
         public DbSet<Album> Albums { get; set; } = null!;

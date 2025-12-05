@@ -18,9 +18,9 @@ namespace ProductService.Application.Services
             _mapper = mapper;
         }
 
-        public async Task<AlbumDto> GetAlbumById(Guid id)
+        public async Task<AlbumDto> GetAlbumByIdAsync(Guid id)
         {
-            var album = await _albumRepository.GetAlbumById(id);
+            var album = await _albumRepository.GetAlbumByIdAsync(id);
 
             if (album == null)
                 throw new NotFoundException($"Album with id '{id}' was not found.");
@@ -28,31 +28,31 @@ namespace ProductService.Application.Services
             return _mapper.Map<AlbumDto>(album);
         }
 
-        public async Task<List<AlbumDto>> GetAlbums()
+        public async Task<List<AlbumDto>> GetAlbumsAsync()
         {
-            var albums = await _albumRepository.GetAlbums();
+            var albums = await _albumRepository.GetAlbumsAsync();
             return _mapper.Map<List<AlbumDto>>(albums);
         }
 
-        public async Task<AlbumDto> CreateAlbum(AlbumDto albumDto)
+        public async Task<AlbumDto> CreateAlbumAsync(AlbumDto albumDto)
         {
             var album = _mapper.Map<Album>(albumDto);
-            var createdAlbum = await _albumRepository.CreateAlbum(album);
+            var createdAlbum = await _albumRepository.CreateAlbumAsync(album);
             return _mapper.Map<AlbumDto>(createdAlbum);
         }
 
-        public async Task<AlbumDto> UpdateAlbum(Guid id, AlbumDto albumDto)
+        public async Task<AlbumDto> UpdateAlbumAsync(Guid id, AlbumDto albumDto)
         {
             var album = _mapper.Map<Album>(albumDto);
             album.Id = id;
 
-            var updatedAlbum = await _albumRepository.UpdateAlbum(album);
+            var updatedAlbum = await _albumRepository.UpdateAlbumAsync(album);
             return _mapper.Map<AlbumDto>(updatedAlbum);
         }
 
-        public async Task<AlbumDto> DeleteAlbum(Guid id)
+        public async Task<AlbumDto> DeleteAlbumAsync(Guid id)
         {
-            var deletedAlbum = await _albumRepository.DeleteAlbum(id);
+            var deletedAlbum = await _albumRepository.DeleteAlbumAsync(id);
 
             if (deletedAlbum == null)
                 throw new NotFoundException($"Album with id '{id}' was not found.");

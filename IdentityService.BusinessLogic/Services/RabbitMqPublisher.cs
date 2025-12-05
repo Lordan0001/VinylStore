@@ -71,6 +71,6 @@ namespace IdentityService.BusinessLogic.Services
                 await _connection.DisposeAsync();
             }
         }
-    
+
     }
 }

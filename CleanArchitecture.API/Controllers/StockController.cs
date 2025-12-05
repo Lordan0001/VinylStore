@@ -18,35 +18,35 @@ namespace ProductService.API.Controllers
         [HttpGet("stocks/{id:guid}")]
         public async Task<ActionResult<StockDto>> GetStockById(Guid id)
         {
-            var stock = await _stockService.GetStockById(id);
+            var stock = await _stockService.GetStockByIdAsync(id);
             return Ok(stock);
         }
 
         [HttpGet("stocks")]
         public async Task<ActionResult<List<StockDto>>> GetStocks()
         {
-            var stocks = await _stockService.GetStocks();
+            var stocks = await _stockService.GetStocksAsync();
             return Ok(stocks);
         }
 
         [HttpPost("stocks")]
         public async Task<ActionResult<StockDto>> CreateStock(StockDto stockDto)
         {
-            var createdStock = await _stockService.CreateStock(stockDto);
+            var createdStock = await _stockService.CreateStockAsync(stockDto);
             return Ok(createdStock);
         }
 
         [HttpPut("stocks/{id:guid}")]
         public async Task<ActionResult<StockDto>> UpdateStock(Guid id, StockDto stockDto)
         {
-            var updatedStock = await _stockService.UpdateStock(id, stockDto);
+            var updatedStock = await _stockService.UpdateStockAsync(id, stockDto);
             return Ok(updatedStock);
         }
 
         [HttpDelete("stocks/{id:guid}")]
         public async Task<ActionResult> DeleteStock(Guid id)
         {
-            var deletedStock = await _stockService.DeleteStock(id);
+            var deletedStock = await _stockService.DeleteStockAsync(id);
             return Ok(deletedStock);
         }
 

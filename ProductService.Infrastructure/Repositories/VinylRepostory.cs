@@ -14,31 +14,31 @@ namespace ProductService.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<List<Vinyl>> GetVinyls()
+        public async Task<List<Vinyl>> GetVinylsAsync()
         {
             return await _context.Vinyls.ToListAsync();
         }
 
-        public async Task<Vinyl> GetVinylById(Guid id)
+        public async Task<Vinyl> GetVinylByIdAsync(Guid id)
         {
             return await _context.Vinyls.FirstOrDefaultAsync(v => v.Id == id);
         }
 
-        public async Task<Vinyl> CreateVinyl(Vinyl vinyl)
+        public async Task<Vinyl> CreateVinylAsync(Vinyl vinyl)
         {
             await _context.Vinyls.AddAsync(vinyl);
             await _context.SaveChangesAsync();
             return vinyl;
         }
 
-        public async Task<Vinyl> UpdateVinyl(Vinyl vinyl)
+        public async Task<Vinyl> UpdateVinylAsync(Vinyl vinyl)
         {
             _context.Vinyls.Update(vinyl);
             await _context.SaveChangesAsync();
             return vinyl;
         }
 
-        public async Task<Vinyl> DeleteVinyl(Guid id)
+        public async Task<Vinyl> DeleteVinylAsync(Guid id)
         {
             var vinyl = await _context.Vinyls.FindAsync(id);
 

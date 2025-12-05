@@ -7,7 +7,7 @@ namespace OrderService.Infrastructure.Context
     {
         public MainContext(DbContextOptions<MainContext> options) : base(options)
         {
-            
+
         }
 
         public DbSet<Order> Orders { get; set; } = null!;

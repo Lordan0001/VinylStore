@@ -1,7 +1,7 @@
-﻿using OrderService.Application.Interfaces.Repositories;
+﻿using Microsoft.EntityFrameworkCore;
+using OrderService.Application.Interfaces.Repositories;
 using OrderService.Domain.Models;
 using OrderService.Infrastructure.Context;
-using Microsoft.EntityFrameworkCore;
 
 namespace OrderService.Infrastructure.Repositories
 {
