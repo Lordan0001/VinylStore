@@ -9,7 +9,7 @@
         public static string FailedToDeleteUser(string errors) => $"Failed to delete user: {errors}";
         public static string UserDeletedSuccessfully(string id) => $"User with id '{id}' has been successfully deleted.";
         public static string FailedToLogin() => $"Please check email or password.";
-        public static string FailedToRegister() => $"Please check email or password.";
+        public static string FailedToRegister() => $"Registration Failed. Please check email or password.";
         public static string ExpiredRefreshToken() => $"Refresh token is expired.";
 
 

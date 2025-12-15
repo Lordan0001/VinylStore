@@ -5,7 +5,7 @@ namespace OrderService.Application.Interfaces.Services
 {
     public interface IQueueMessageHandler
     {
-        Task HandleAsync(BasicDeliverEventArgs args, IChannel channel);
+        Task HandleAsync(BasicDeliverEventArgs args);
 
     }
 }

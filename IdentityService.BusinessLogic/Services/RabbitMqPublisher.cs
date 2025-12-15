@@ -8,20 +8,22 @@ using System.Text.Json;
 
 namespace IdentityService.BusinessLogic.Services
 {
+
     public class RabbitMqPublisher : IRabbitMqPublisher, IAsyncDisposable
     {
         private readonly RabbitMqOptions _config;
         private IConnection? _connection;
+        private IChannel? _channel;
 
         public RabbitMqPublisher(IOptions<RabbitMqOptions> options)
         {
             _config = options.Value;
         }
 
-        private async Task<IConnection> GetConnectionAsync()
+        private async Task<IChannel> GetChannelAsync()
         {
-            if (_connection != null)
-                return _connection;
+            if (_channel != null)
+                return _channel;
 
             var factory = new ConnectionFactory()
             {
@@ -32,20 +34,21 @@ namespace IdentityService.BusinessLogic.Services
             };
 
             _connection = await factory.CreateConnectionAsync();
-            return _connection;
-        }
+            _channel = await _connection.CreateChannelAsync();
 
-        public async Task PublishAsync(RequestUserDto message)
-        {
-            var connection = await GetConnectionAsync();
-            await using var channel = await connection.CreateChannelAsync();
-
-            await channel.QueueDeclareAsync(
+            await _channel.QueueDeclareAsync(
                 queue: _config.QueueName,
                 durable: true,
                 exclusive: false,
                 autoDelete: false,
                 arguments: null);
+
+            return _channel;
+        }
+
+        public async Task PublishAsync(RequestUserDto message)
+        {
+            var channel = await GetChannelAsync();
 
             var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
 
@@ -65,12 +68,19 @@ namespace IdentityService.BusinessLogic.Services
 
         public async ValueTask DisposeAsync()
         {
+            if (_channel != null)
+            {
+                await _channel.CloseAsync();
+                await _channel.DisposeAsync();
+            }
+
             if (_connection != null)
             {
                 await _connection.CloseAsync();
                 await _connection.DisposeAsync();
             }
         }
-
     }
+
+
 }

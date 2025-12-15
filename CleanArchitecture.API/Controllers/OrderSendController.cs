@@ -8,15 +8,15 @@ namespace ProductService.API.Controllers
     [ApiController]
     public class OrderSendController : ControllerBase
     {
-        private readonly IRabbitMqPublisher _publisher;
-        public OrderSendController(IRabbitMqPublisher publisher)
+        private readonly IOrderCreationService _creatinonService;
+        public OrderSendController(IOrderCreationService creatinonService)
         {
-            _publisher = publisher;
+            _creatinonService = creatinonService;
         }
         [HttpPost("send")]
-        public async Task<IActionResult> Send(OrderDto dto)
+        public async Task<IActionResult> Send(CreateOrderRequestDto dto)
         {
-            await _publisher.PublishAsync(dto);
+            await _creatinonService.CreateOrderAsync(dto);
             return Ok("Order sent to RabbitMQ");
         }
     }

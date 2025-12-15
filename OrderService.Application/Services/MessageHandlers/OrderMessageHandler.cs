@@ -20,29 +20,19 @@ namespace OrderService.Application.Services.MessageHandlers
             _scopeFactory = scopeFactory;
         }
 
-        public async Task HandleAsync(BasicDeliverEventArgs args, IChannel channel)
+        public async Task HandleAsync(BasicDeliverEventArgs args)
         {
             using var scope = _scopeFactory.CreateScope();
 
-            try
-            {
-                var json = Encoding.UTF8.GetString(args.Body.ToArray());
-                Console.WriteLine($"[OrderHandler] Received: {json}");
+            var json = Encoding.UTF8.GetString(args.Body.ToArray());
+            Console.WriteLine($"[OrderHandler] Received: {json}");
 
-                var repo = scope.ServiceProvider.GetRequiredService<IOrderRepository>();
-                var mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
+            var repo = scope.ServiceProvider.GetRequiredService<IOrderRepository>();
+            var mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
 
-                var dto = JsonSerializer.Deserialize<OrderDto>(json);
-                var order = mapper.Map<Order>(dto);
-                await repo.CreateOrderAsync(order);
-
-                await channel.BasicAckAsync(args.DeliveryTag, false);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[OrderHandler] Error: {ex.Message}");
-                await channel.BasicNackAsync(args.DeliveryTag, false, true);
-            }
+            var dto = JsonSerializer.Deserialize<OrderDto>(json);
+            var order = mapper.Map<Order>(dto);
+            await repo.CreateOrderAsync(order);
         }
     }
 }

@@ -5,25 +5,18 @@
 namespace ProductService.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class deletecolumn : Migration
+    public partial class DecimalFix : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "Reserved",
-                table: "Stocks");
+
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<int>(
-                name: "Reserved",
-                table: "Stocks",
-                type: "int",
-                nullable: false,
-                defaultValue: 0);
+
         }
     }
 }

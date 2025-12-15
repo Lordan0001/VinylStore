@@ -7,7 +7,7 @@ namespace ProductService.Application.Interfaces.Services
         Task<List<AlbumDto>> GetAlbumsAsync();
         Task<AlbumDto> GetAlbumByIdAsync(Guid id);
         Task<AlbumDto> CreateAlbumAsync(AlbumDto Album);
-        Task<AlbumDto> UpdateAlbumAsync(Guid id, AlbumDto Album);
+        Task<AlbumDto> UpdateAlbumAsync(AlbumDto Album);
         Task<AlbumDto> DeleteAlbumAsync(Guid id);
     }
 }

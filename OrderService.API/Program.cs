@@ -1,6 +1,7 @@
 using Mapster;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
+using OrderService.API.Middleware;
 using OrderService.Application.Interfaces.Repositories;
 using OrderService.Application.Interfaces.Services;
 using OrderService.Application.Options;
@@ -45,6 +46,7 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 
 }
+app.UseMiddleware<ExceptionMiddleware>();
 
 app.UseHttpsRedirection();
 

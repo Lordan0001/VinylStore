@@ -8,6 +8,9 @@
         public int Port { get; set; }
         public string OrderQueue { get; set; } = string.Empty;
         public string UserQueue { get; set; } = string.Empty;
-
+        public string OrderDlxExchange { get; set; } = string.Empty;
+        public string OrderDlqQueue { get; set; } = string.Empty;
+        public string UserDlxExchange { get; set; } = string.Empty;
+        public string UserDlqQueue { get; set; } = string.Empty;
     }
 }

@@ -4,6 +4,6 @@ namespace ProductService.Application.Interfaces.Services
 {
     public interface IRabbitMqPublisher
     {
-        Task PublishAsync(OrderDto message);
+        Task PublishAsync(OrderCreatedEvent message);
     }
 }

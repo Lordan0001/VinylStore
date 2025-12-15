@@ -7,7 +7,7 @@ namespace ProductService.Application.Interfaces.Services
         Task<List<StockDto>> GetStocksAsync();
         Task<StockDto> GetStockByIdAsync(Guid id);
         Task<StockDto> CreateStockAsync(StockDto Stock);
-        Task<StockDto> UpdateStockAsync(Guid id, StockDto Stock);
+        Task<StockDto> UpdateStockAsync(StockDto Stock);
         Task<StockDto> DeleteStockAsync(Guid id);
 
         Task<StockDto> GetByVinylIdAsync(Guid vinylId);

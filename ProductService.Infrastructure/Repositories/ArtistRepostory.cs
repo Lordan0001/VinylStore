@@ -14,6 +14,11 @@ namespace ProductService.Infrastructure.Repositories
             _context = context;
         }
 
+        public Task<bool> ExistsByIdAsync(Guid id)
+        {
+            return _context.Artists.AnyAsync(x => x.Id == id);
+        }
+
         public async Task<List<Artist>> GetArtistsAsync()
         {
             return await _context.Artists.ToListAsync();

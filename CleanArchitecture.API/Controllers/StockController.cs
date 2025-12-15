@@ -36,10 +36,10 @@ namespace ProductService.API.Controllers
             return Ok(createdStock);
         }
 
-        [HttpPut("stocks/{id:guid}")]
-        public async Task<ActionResult<StockDto>> UpdateStock(Guid id, StockDto stockDto)
+        [HttpPut("stocks")]
+        public async Task<ActionResult<StockDto>> UpdateStock(StockDto stockDto)
         {
-            var updatedStock = await _stockService.UpdateStockAsync(id, stockDto);
+            var updatedStock = await _stockService.UpdateStockAsync(stockDto);
             return Ok(updatedStock);
         }
 

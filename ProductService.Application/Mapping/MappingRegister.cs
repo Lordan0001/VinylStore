@@ -8,17 +8,14 @@ namespace ProductService.Application.Mapping
     {
         public void Register(TypeAdapterConfig config)
         {
-            config.NewConfig<Artist, ArtistDto>();
-            config.NewConfig<ArtistDto, Artist>();
+            config.NewConfig<Artist, ArtistDto>().TwoWays();
+            config.NewConfig<Album, AlbumDto>().TwoWays();
+            config.NewConfig<Stock, StockDto>().TwoWays();
+            config.NewConfig<Vinyl, VinylDto>().TwoWays();
 
-            config.NewConfig<Album, AlbumDto>();
-            config.NewConfig<AlbumDto, Album>();
-
-            config.NewConfig<Stock, StockDto>();
-            config.NewConfig<StockDto, Stock>();
-
-            config.NewConfig<Vinyl, VinylDto>();
-            config.NewConfig<VinylDto, Vinyl>();
+            config.NewConfig<CreateOrderRequestDto, OrderCreatedEvent>()
+                 .Ignore(e => e.OrderId)
+                 .Ignore(e => e.UnitPrice);
         }
     }
 }

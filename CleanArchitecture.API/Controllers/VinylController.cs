@@ -36,10 +36,10 @@ namespace ProductService.API.Controllers
             return Ok(createdVinyl);
         }
 
-        [HttpPut("vinyls/{id:guid}")]
-        public async Task<ActionResult<VinylDto>> UpdateVinyl(Guid id, VinylDto vinylDto)
+        [HttpPut("vinyls")]
+        public async Task<ActionResult<VinylDto>> UpdateVinyl(VinylDto vinylDto)
         {
-            var updatedVinyl = await _vinylService.UpdateVinylAsync(id, vinylDto);
+            var updatedVinyl = await _vinylService.UpdateVinylAsync(vinylDto);
             return Ok(updatedVinyl);
         }
 

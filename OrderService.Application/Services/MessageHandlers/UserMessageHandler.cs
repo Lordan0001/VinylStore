@@ -20,30 +20,20 @@ namespace OrderService.Application.Services.MessageHandlers
             _scopeFactory = scopeFactory;
         }
 
-        public async Task HandleAsync(BasicDeliverEventArgs args, IChannel channel)
+        public async Task HandleAsync(BasicDeliverEventArgs args)
         {
             using var scope = _scopeFactory.CreateScope();
 
-            try
-            {
-                var json = Encoding.UTF8.GetString(args.Body.ToArray());
-                Console.WriteLine($"[UserHandler] Received: {json}");
+            var json = Encoding.UTF8.GetString(args.Body.ToArray());
+            Console.WriteLine($"[UserHandler] Received: {json}");
 
-                var mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
-                var repo = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+            var mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
+            var repo = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
-                var userDto = JsonSerializer.Deserialize<RequestUserDto>(json);
+            var userDto = JsonSerializer.Deserialize<RequestUserDto>(json);
 
-                var user = mapper.Map<User>(userDto);
-                await repo.CreateUserAsync(user);
-
-                await channel.BasicAckAsync(args.DeliveryTag, false);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"[UserHandler] Error: {ex.Message}");
-                await channel.BasicNackAsync(args.DeliveryTag, false, true);
-            }
+            var user = mapper.Map<User>(userDto);
+            await repo.CreateUserAsync(user);
         }
     }
 }

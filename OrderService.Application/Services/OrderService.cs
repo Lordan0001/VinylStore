@@ -25,9 +25,7 @@ namespace OrderService.Application.Services
 
         public async Task<OrderDto> GetOrderByIdAsync(Guid id)
         {
-            var order = await _orderRepository.GetOrderByIdAsync(id);
-
-            if (order == null)
+            var order = await _orderRepository.GetOrderByIdAsync(id) ??
                 throw new KeyNotFoundException($"Order with id {id} not found.");
 
             return _mapper.Map<OrderDto>(order);
@@ -36,36 +34,27 @@ namespace OrderService.Application.Services
         public async Task<OrderDto> CreateOrderAsync(OrderDto orderDto)
         {
             var order = _mapper.Map<Order>(orderDto);
-
             await _orderRepository.CreateOrderAsync(order);
 
             return _mapper.Map<OrderDto>(order);
         }
 
-        public async Task<OrderDto> UpdateOrderAsync(Guid id, OrderDto orderDto)
+        public async Task<OrderDto> UpdateOrderAsync(OrderDto orderDto)
         {
-            var order = _mapper.Map<Order>(orderDto);
 
-            var existing = await _orderRepository.GetOrderByIdAsync(id);
+            var existing = await _orderRepository.GetOrderByIdAsync(orderDto.Id) ??
+                throw new KeyNotFoundException($"Order with id {orderDto.Id} not found.");
 
-            if (existing == null)
-                throw new KeyNotFoundException($"Order with id {id} not found.");
+            _mapper.Map(orderDto, existing);
+            var updatedOrder = await _orderRepository.UpdateOrderAsync(existing);
 
-            existing.Id = order.Id;
-
-
-            await _orderRepository.UpdateOrderAsync(existing);
-
-            return _mapper.Map<OrderDto>(existing);
+            return _mapper.Map<OrderDto>(updatedOrder);
         }
 
         public async Task<OrderDto> DeleteOrderAsync(Guid id)
         {
-            var order = await _orderRepository.GetOrderByIdAsync(id);
-
-            if (order == null)
+            var order = await _orderRepository.GetOrderByIdAsync(id) ??
                 throw new KeyNotFoundException($"Order with id {id} not found.");
-
             await _orderRepository.DeleteOrderAsync(id);
 
             return _mapper.Map<OrderDto>(order);

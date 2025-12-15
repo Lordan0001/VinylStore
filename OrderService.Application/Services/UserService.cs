@@ -24,9 +24,7 @@ namespace OrderService.Application.Services
 
         public async Task<UserDto> GetUserByIdAsync(Guid id)
         {
-            var user = await _userRepository.GetUserByIdAsync(id);
-
-            if (user == null)
+            var user = await _userRepository.GetUserByIdAsync(id) ??
                 throw new KeyNotFoundException($"User with id {id} not found.");
 
             return _mapper.Map<UserDto>(user);
@@ -35,36 +33,26 @@ namespace OrderService.Application.Services
         public async Task<UserDto> CreateUserAsync(UserDto userDto)
         {
             var user = _mapper.Map<User>(userDto);
-
             await _userRepository.CreateUserAsync(user);
 
             return _mapper.Map<UserDto>(user);
         }
 
-        public async Task<UserDto> UpdateUserAsync(Guid id, UserDto userDto)
+        public async Task<UserDto> UpdateUserAsync(UserDto userDto)
         {
-            var user = _mapper.Map<User>(userDto);
 
-            var existing = await _userRepository.GetUserByIdAsync(id);
+            var existing = await _userRepository.GetUserByIdAsync(userDto.Id) ??
+                throw new KeyNotFoundException($"User with id {userDto.Id} not found.");
+            _mapper.Map(userDto, existing);
+            var updatedUser = await _userRepository.UpdateUserAsync(existing);
 
-            if (existing == null)
-                throw new KeyNotFoundException($"User with id {id} not found.");
-
-            existing.Id = user.Id;
-
-
-            await _userRepository.UpdateUserAsync(existing);
-
-            return _mapper.Map<UserDto>(existing);
+            return _mapper.Map<UserDto>(updatedUser);
         }
 
         public async Task<UserDto> DeleteUserAsync(Guid id)
         {
-            var user = await _userRepository.GetUserByIdAsync(id);
-
-            if (user == null)
+            var user = await _userRepository.GetUserByIdAsync(id) ??
                 throw new KeyNotFoundException($"User with id {id} not found.");
-
             await _userRepository.DeleteUserAsync(id);
 
             return _mapper.Map<UserDto>(user);

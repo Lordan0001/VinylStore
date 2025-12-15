@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ProductService.Domain.Models;
+using System.Reflection;
 
 namespace ProductService.Infrastructure.Context
 {
@@ -18,22 +19,11 @@ namespace ProductService.Infrastructure.Context
         {
             base.OnModelCreating(builder);
 
-            builder.Entity<Artist>()
-                .HasMany(a => a.Albums)
-                .WithOne(a => a.Artist)
-                .HasForeignKey(a => a.ArtistId)
-                .OnDelete(DeleteBehavior.Cascade);
 
-            builder.Entity<Album>()
-                .HasMany(a => a.Vinyls)
-                .WithOne(v => v.Album)
-                .HasForeignKey(v => v.AlbumId)
-                .OnDelete(DeleteBehavior.Cascade);
 
-            builder.Entity<Vinyl>()
-                .HasOne(v => v.Stock)
-                .WithOne(s => s.Vinyl)
-                .HasForeignKey<Stock>(s => s.VinylId);
+
+            builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
         }
     }
 }

@@ -1,11 +1,15 @@
+using FluentValidation;
+using FluentValidation.AspNetCore;
 using Mapster;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using ProductService.API.Middleware;
+using ProductService.Application.Dto;
 using ProductService.Application.Interfaces.Repositories;
 using ProductService.Application.Interfaces.Services;
 using ProductService.Application.Options;
 using ProductService.Application.Services;
+using ProductService.Application.Validation;
 using ProductService.Infrastructure.Context;
 using ProductService.Infrastructure.Repositories;
 using Scalar.AspNetCore;
@@ -35,7 +39,11 @@ builder.Services.AddScoped<IStockService, StockService>();
 builder.Services.AddScoped<IStockRepository, StockRepository>();
 builder.Services.AddScoped<IVinylService, VinylService>();
 builder.Services.AddScoped<IVinylRepository, VinylRepository>();
+builder.Services.AddScoped<IOrderCreationService, OrderCreationService>();
 
+
+
+builder.Services.AddValidatorsFromAssemblyContaining<ArtistDtoValidator>();
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionMiddleware>();

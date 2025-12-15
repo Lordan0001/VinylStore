@@ -36,10 +36,10 @@ namespace ProductService.API.Controllers
             return Ok(createdAlbum);
         }
 
-        [HttpPut("albums/{id:guid}")]
-        public async Task<ActionResult<AlbumDto>> UpdateAlbum(Guid id, AlbumDto albumDto)
+        [HttpPut("albums")]
+        public async Task<ActionResult<AlbumDto>> UpdateAlbum(AlbumDto albumDto)
         {
-            var updatedAlbum = await _albumService.UpdateAlbumAsync(id, albumDto);
+            var updatedAlbum = await _albumService.UpdateAlbumAsync(albumDto);
             return Ok(updatedAlbum);
         }
 

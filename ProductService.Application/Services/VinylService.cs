@@ -1,4 +1,6 @@
-﻿using MapsterMapper;
+﻿using FluentValidation;
+using FluentValidation.Results;
+using MapsterMapper;
 using ProductService.Application.Dto;
 using ProductService.Application.Exceptions;
 using ProductService.Application.Interfaces.Repositories;
@@ -11,18 +13,18 @@ namespace ProductService.Application.Services
     {
         private readonly IVinylRepository _vinylRepository;
         private readonly IMapper _mapper;
+        private readonly IValidator<VinylDto> _validator;
 
-        public VinylService(IVinylRepository vinylRepository, IMapper mapper)
+        public VinylService(IVinylRepository vinylRepository, IMapper mapper, IValidator<VinylDto> validator)
         {
             _vinylRepository = vinylRepository;
             _mapper = mapper;
+            _validator = validator;
         }
 
         public async Task<VinylDto> GetVinylByIdAsync(Guid id)
         {
-            var vinyl = await _vinylRepository.GetVinylByIdAsync(id);
-
-            if (vinyl == null)
+            var vinyl = await _vinylRepository.GetVinylByIdAsync(id) ??
                 throw new NotFoundException($"Vinyl with id '{id}' was not found.");
 
             return _mapper.Map<VinylDto>(vinyl);
@@ -34,19 +36,28 @@ namespace ProductService.Application.Services
             return _mapper.Map<List<VinylDto>>(vinyls);
         }
 
-        public async Task<VinylDto> CreateVinylAsync(VinylDto dto)
+        public async Task<VinylDto> CreateVinylAsync(VinylDto vinylDto)
         {
-            var vinyl = _mapper.Map<Vinyl>(dto);
+            ValidationResult result = await _validator.ValidateAsync(vinylDto);
+            if (!result.IsValid)
+                throw new FluentValidation.ValidationException(string.Join("; ", result.Errors.Select(e => e.ErrorMessage)));
+
+            var vinyl = _mapper.Map<Vinyl>(vinylDto);
             var created = await _vinylRepository.CreateVinylAsync(vinyl);
             return _mapper.Map<VinylDto>(created);
         }
 
-        public async Task<VinylDto> UpdateVinylAsync(Guid id, VinylDto dto)
+        public async Task<VinylDto> UpdateVinylAsync(VinylDto vinylDto)
         {
-            var vinyl = _mapper.Map<Vinyl>(dto);
-            vinyl.Id = id;
+            ValidationResult result = await _validator.ValidateAsync(vinylDto);
+            if (!result.IsValid)
+                throw new FluentValidation.ValidationException(string.Join("; ", result.Errors.Select(e => e.ErrorMessage)));
 
-            var updated = await _vinylRepository.UpdateVinylAsync(vinyl);
+            var existing = await _vinylRepository.GetVinylByIdAsync(vinylDto.Id) ??
+                throw new NotFoundException($"'{vinylDto.Id}' was not found.");
+
+            _mapper.Map(vinylDto, existing);
+            var updated = await _vinylRepository.UpdateVinylAsync(existing);
             return _mapper.Map<VinylDto>(updated);
         }
 

@@ -7,7 +7,7 @@ namespace OrderService.Application.Interfaces.Services
         Task<List<UserDto>> GetAllUsersAsync();
         Task<UserDto> GetUserByIdAsync(Guid id);
         Task<UserDto> CreateUserAsync(UserDto user);
-        Task<UserDto> UpdateUserAsync(Guid id, UserDto user);
+        Task<UserDto> UpdateUserAsync(UserDto user);
         Task<UserDto> DeleteUserAsync(Guid id);
     }
 }

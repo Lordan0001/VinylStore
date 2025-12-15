@@ -1,4 +1,5 @@
-﻿using ProductService.Application.Exceptions;
+﻿using Microsoft.EntityFrameworkCore;
+using ProductService.Application.Exceptions;
 using System.Net;
 using System.Text.Json;
 using ValidationException = ProductService.Application.Exceptions.ValidationException;
@@ -38,6 +39,8 @@ namespace ProductService.API.Middleware
                 NotFoundException => HttpStatusCode.NotFound,
                 ValidationException => HttpStatusCode.BadRequest,
                 ArgumentException => HttpStatusCode.BadRequest,
+                DbUpdateConcurrencyException => HttpStatusCode.Conflict,
+                DbUpdateException => HttpStatusCode.InternalServerError,
                 _ => HttpStatusCode.InternalServerError
             };
 

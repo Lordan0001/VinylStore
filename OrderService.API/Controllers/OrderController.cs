@@ -36,10 +36,10 @@ namespace OrderService.API.Controllers
             return Ok(createdOrder);
         }
 
-        [HttpPut("orders/{id:guid}")]
-        public async Task<ActionResult<OrderDto>> UpdateOrder(Guid id, OrderDto orderDto)
+        [HttpPut("orders")]
+        public async Task<ActionResult<OrderDto>> UpdateOrder(OrderDto orderDto)
         {
-            var updatedOrder = await _orderService.UpdateOrderAsync(id, orderDto);
+            var updatedOrder = await _orderService.UpdateOrderAsync(orderDto);
             return Ok(updatedOrder);
         }
 

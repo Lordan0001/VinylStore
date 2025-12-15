@@ -8,6 +8,8 @@ using RabbitMQ.Client.Events;
 
 namespace OrderService.Application.Services
 {
+
+    
     public class RabbitMqConsumer : BackgroundService
     {
         private readonly RabbitMqOptions _config;
@@ -15,9 +17,13 @@ namespace OrderService.Application.Services
         private readonly IQueueMessageHandler _userHandler;
 
         private IConnection? _connection;
-        private IChannel? _channel;
+        private IChannel? _orderChannel;
+        private IChannel? _userChannel;
 
-        public RabbitMqConsumer(IOptions<RabbitMqOptions> options, OrderMessageHandler orderHandler, UserMessageHandler userHandler)
+        public RabbitMqConsumer(
+            IOptions<RabbitMqOptions> options,
+            OrderMessageHandler orderHandler,
+            UserMessageHandler userHandler)
         {
             _config = options.Value;
             _orderHandler = orderHandler;
@@ -35,34 +41,55 @@ namespace OrderService.Application.Services
             };
 
             _connection = await factory.CreateConnectionAsync();
-            _channel = await _connection.CreateChannelAsync();
 
-            await DeclareQueue(_config.OrderQueue, stoppingToken);
-            await DeclareQueue(_config.UserQueue, stoppingToken);
+            // ORDERS channel
+            _orderChannel = await _connection.CreateChannelAsync();
+            await _orderChannel.BasicQosAsync(0, 1, false); // prefetch = 1
+            await DeclareQueue(_orderChannel, _config.OrderQueue, stoppingToken);
 
-            // CONSUMER 1 — ORDERS
-            var orderConsumer = new AsyncEventingBasicConsumer(_channel);
+            var orderConsumer = new AsyncEventingBasicConsumer(_orderChannel);
             orderConsumer.ReceivedAsync += async (_, args) =>
             {
-                await _orderHandler.HandleAsync(args, _channel);
+                try
+                {
+                    await _orderHandler.HandleAsync(args);
+                    await _orderChannel.BasicAckAsync(args.DeliveryTag, false);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[OrderConsumer] Error: {ex.Message}");
+                    await _orderChannel.BasicNackAsync(args.DeliveryTag, false, true);
+                }
             };
+            await _orderChannel.BasicConsumeAsync(_config.OrderQueue, false, orderConsumer);
 
-            // CONSUMER 2 — USER 
-            var userConsumer = new AsyncEventingBasicConsumer(_channel);
+            // USER channel
+            _userChannel = await _connection.CreateChannelAsync();
+            await _userChannel.BasicQosAsync(0, 1, false);
+            await DeclareQueue(_userChannel, _config.UserQueue, stoppingToken);
+
+            var userConsumer = new AsyncEventingBasicConsumer(_userChannel);
             userConsumer.ReceivedAsync += async (_, args) =>
             {
-                await _userHandler.HandleAsync(args, _channel);
+                try
+                {
+                    await _userHandler.HandleAsync(args);
+                    await _userChannel.BasicAckAsync(args.DeliveryTag, false);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[UserConsumer] Error: {ex.Message}");
+                    await _userChannel.BasicNackAsync(args.DeliveryTag, false, true);
+                }
             };
-
-            await _channel.BasicConsumeAsync(_config.OrderQueue, false, orderConsumer);
-            await _channel.BasicConsumeAsync(_config.UserQueue, false, userConsumer);
+            await _userChannel.BasicConsumeAsync(_config.UserQueue, false, userConsumer);
 
             await Task.Delay(Timeout.Infinite, stoppingToken);
         }
 
-        private async Task DeclareQueue(string name, CancellationToken token)
+        private async Task DeclareQueue(IChannel channel, string name, CancellationToken token)
         {
-            await _channel!.QueueDeclareAsync(
+            await channel.QueueDeclareAsync(
                 queue: name,
                 durable: true,
                 exclusive: false,
@@ -74,9 +101,12 @@ namespace OrderService.Application.Services
 
         public override void Dispose()
         {
-            _channel?.Dispose();
+            _orderChannel?.Dispose();
+            _userChannel?.Dispose();
             _connection?.Dispose();
             base.Dispose();
         }
     }
+
+
 }
