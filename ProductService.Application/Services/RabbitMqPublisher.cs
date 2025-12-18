@@ -35,13 +35,32 @@ namespace ProductService.Application.Services
             _connection = await factory.CreateConnectionAsync();
             _channel = await _connection.CreateChannelAsync();
 
-            // очередь объявляем один раз при инициализации
+            var dlxName = $"{_config.QueueName}-dlx";
+            var dlqName = $"{_config.QueueName}.dlq";
+
+            // Dead Letter Exchange
+            await _channel.ExchangeDeclareAsync(dlxName, ExchangeType.Direct, durable: true);
+
             await _channel.QueueDeclareAsync(
                 queue: _config.QueueName,
                 durable: true,
                 exclusive: false,
                 autoDelete: false,
+                arguments: new Dictionary<string, object?>
+                {
+                    { "x-dead-letter-exchange", dlxName },
+                    { "x-dead-letter-routing-key", dlqName }
+                });
+
+            // Dead Letter Queue
+            await _channel.QueueDeclareAsync(
+                queue: dlqName,
+                durable: true,
+                exclusive: false,
+                autoDelete: false,
                 arguments: null);
+
+            await _channel.QueueBindAsync(dlqName, dlxName, dlqName);
 
             return _channel;
         }

@@ -8,8 +8,6 @@ using RabbitMQ.Client.Events;
 
 namespace OrderService.Application.Services
 {
-
-    
     public class RabbitMqConsumer : BackgroundService
     {
         private readonly RabbitMqOptions _config;
@@ -44,8 +42,8 @@ namespace OrderService.Application.Services
 
             // ORDERS channel
             _orderChannel = await _connection.CreateChannelAsync();
-            await _orderChannel.BasicQosAsync(0, 1, false); // prefetch = 1
-            await DeclareQueue(_orderChannel, _config.OrderQueue, stoppingToken);
+            await _orderChannel.BasicQosAsync(0, 1, false);
+            await DeclareQueueWithDlq(_orderChannel, _config.OrderQueue, stoppingToken);
 
             var orderConsumer = new AsyncEventingBasicConsumer(_orderChannel);
             orderConsumer.ReceivedAsync += async (_, args) =>
@@ -58,7 +56,7 @@ namespace OrderService.Application.Services
                 catch (Exception ex)
                 {
                     Console.WriteLine($"[OrderConsumer] Error: {ex.Message}");
-                    await _orderChannel.BasicNackAsync(args.DeliveryTag, false, true);
+                    await _orderChannel.BasicNackAsync(args.DeliveryTag, false, false); 
                 }
             };
             await _orderChannel.BasicConsumeAsync(_config.OrderQueue, false, orderConsumer);
@@ -66,7 +64,7 @@ namespace OrderService.Application.Services
             // USER channel
             _userChannel = await _connection.CreateChannelAsync();
             await _userChannel.BasicQosAsync(0, 1, false);
-            await DeclareQueue(_userChannel, _config.UserQueue, stoppingToken);
+            await DeclareQueueWithDlq(_userChannel, _config.UserQueue, stoppingToken);
 
             var userConsumer = new AsyncEventingBasicConsumer(_userChannel);
             userConsumer.ReceivedAsync += async (_, args) =>
@@ -79,7 +77,7 @@ namespace OrderService.Application.Services
                 catch (Exception ex)
                 {
                     Console.WriteLine($"[UserConsumer] Error: {ex.Message}");
-                    await _userChannel.BasicNackAsync(args.DeliveryTag, false, true);
+                    await _userChannel.BasicNackAsync(args.DeliveryTag, false, false);
                 }
             };
             await _userChannel.BasicConsumeAsync(_config.UserQueue, false, userConsumer);
@@ -87,16 +85,36 @@ namespace OrderService.Application.Services
             await Task.Delay(Timeout.Infinite, stoppingToken);
         }
 
-        private async Task DeclareQueue(IChannel channel, string name, CancellationToken token)
+        private async Task DeclareQueueWithDlq(IChannel channel, string mainQueue, CancellationToken token)
         {
+            var dlxName = $"{mainQueue}-dlx";
+            var dlqName = $"{mainQueue}.dlq";
+
+            await channel.ExchangeDeclareAsync(dlxName, ExchangeType.Direct, durable: true);
+
             await channel.QueueDeclareAsync(
-                queue: name,
+                queue: mainQueue,
+                durable: true,
+                exclusive: false,
+                autoDelete: false,
+                arguments: new Dictionary<string, object?>
+                {
+                    { "x-dead-letter-exchange", dlxName },
+                    { "x-dead-letter-routing-key", dlqName }
+                },
+                cancellationToken: token
+            );
+
+            await channel.QueueDeclareAsync(
+                queue: dlqName,
                 durable: true,
                 exclusive: false,
                 autoDelete: false,
                 arguments: null,
                 cancellationToken: token
             );
+
+            await channel.QueueBindAsync(dlqName, dlxName, dlqName);
         }
 
         public override void Dispose()
@@ -107,6 +125,5 @@ namespace OrderService.Application.Services
             base.Dispose();
         }
     }
-
 
 }
