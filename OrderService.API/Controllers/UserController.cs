@@ -1,6 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using OrderService.Application.Dto;
-using OrderService.Application.Interfaces.Services;
+﻿using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using OrderService.Application.Dto.User;
+using OrderService.Application.Users.Commands.CreateUser;
+using OrderService.Application.Users.Commands.DeleteUser;
+using OrderService.Application.Users.Commands.UpdateUser;
+using OrderService.Application.Users.Queries.GetAllUsers;
+using OrderService.Application.Users.Queries.GetUserById;
 
 namespace OrderService.API.Controllers
 {
@@ -8,46 +13,46 @@ namespace OrderService.API.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
-        private readonly IUserService _userService;
+        private readonly IMediator _mediator;
 
-        public UserController(IUserService userService)
+        public UserController(IMediator mediator)
         {
-            _userService = userService;
+            _mediator = mediator;
         }
 
         [HttpGet("users/{id:guid}")]
-        public async Task<ActionResult<UserDto>> GetUserById(Guid id)
+        public async Task<ActionResult<UserDto>> GetUserById(Guid id, CancellationToken ct)
         {
-            var user = await _userService.GetUserByIdAsync(id);
-            return Ok(user);
+            var result = await _mediator.Send(new GetUserByIdQuery(id), ct);
+            return Ok(result);
         }
 
         [HttpGet("users")]
-        public async Task<ActionResult<List<UserDto>>> GetAllUsers()
+        public async Task<ActionResult<List<UserDto>>> GetAllUsers(CancellationToken ct)
         {
-            var users = await _userService.GetAllUsersAsync();
-            return Ok(users);
+            var result = await _mediator.Send(new GetAllUsersQuery(), ct);
+            return Ok(result);
         }
 
         [HttpPost("users")]
-        public async Task<ActionResult<UserDto>> CreateUser(UserDto userDto)
+        public async Task<ActionResult<UserDto>> CreateUser(CreateUserDto userDto, CancellationToken ct)
         {
-            var createdOrder = await _userService.CreateUserAsync(userDto);
-            return Ok(createdOrder);
+            var result = await _mediator.Send(new CreateUserCommand(userDto), ct);
+            return Ok(result);
         }
 
-        [HttpPut("users")]
-        public async Task<ActionResult<UserDto>> UpdateUser(UserDto userDto)
+        [HttpPut("users/{id:guid}")]
+        public async Task<ActionResult<UserDto>> UpdateUser(Guid id, UpdateUserDto userDto, CancellationToken ct)
         {
-            var updatedOrder = await _userService.UpdateUserAsync(userDto);
-            return Ok(updatedOrder);
+            var result = await _mediator.Send(new UpdateUserCommand(id, userDto), ct);
+            return Ok(result);
         }
 
         [HttpDelete("users/{id:guid}")]
-        public async Task<ActionResult> DeleteUser(Guid id)
+        public async Task<ActionResult> DeleteUser(Guid id, CancellationToken ct)
         {
-            var deletedUser = await _userService.DeleteUserAsync(id);
-            return Ok(deletedUser);
+            var result = await _mediator.Send(new DeleteUserCommand(id), ct);
+            return Ok(result);
         }
     }
 }

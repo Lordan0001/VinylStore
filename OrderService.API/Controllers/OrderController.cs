@@ -1,6 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using OrderService.Application.Dto;
-using OrderService.Application.Interfaces.Services;
+﻿using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using OrderService.Application.Dto.Order;
+using OrderService.Application.Orders.Commands.CreateOrder;
+using OrderService.Application.Orders.Commands.DeleteOrder;
+using OrderService.Application.Orders.Commands.UpdateOrder;
+using OrderService.Application.Orders.Queries.GetAllOrders;
+using OrderService.Application.Orders.Queries.GetOrderById;
 
 namespace OrderService.API.Controllers
 {
@@ -8,47 +13,44 @@ namespace OrderService.API.Controllers
     [ApiController]
     public class OrderController : ControllerBase
     {
-        private readonly IOrderService _orderService;
-
-        public OrderController(IOrderService orderService)
+        private readonly IMediator _mediator;
+        public OrderController(IMediator mediator)
         {
-            _orderService = orderService;
+            _mediator = mediator;
         }
 
         [HttpGet("orders/{id:guid}")]
-        public async Task<ActionResult<OrderDto>> GetOrderById(Guid id)
+        public async Task<ActionResult<OrderDto>> GetOrderById(Guid id, CancellationToken ct)
         {
-            var order = await _orderService.GetOrderByIdAsync(id);
-            return Ok(order);
+            var result = await _mediator.Send(new GetOrderByIdQuery(id), ct);
+            return Ok(result);
         }
 
         [HttpGet("orders")]
-        public async Task<ActionResult<List<OrderDto>>> GetAllOrders()
+        public async Task<ActionResult<List<OrderDto>>> GetAllOrders(CancellationToken ct)
         {
-            var orders = await _orderService.GetAllOrdersAsync();
-            return Ok(orders);
+            var result = await _mediator.Send(new GetAllOrdersQuery(), ct);
+            return Ok(result);
         }
 
         [HttpPost("orders")]
-        public async Task<ActionResult<OrderDto>> CreateOrder(OrderDto orderDto)
+        public async Task<ActionResult<OrderDto>> CreateOrder(CreateOrderDto dto, CancellationToken ct)
         {
-            var createdOrder = await _orderService.CreateOrderAsync(orderDto);
-            return Ok(createdOrder);
+            var result = await _mediator.Send(new CreateOrderCommand(dto), ct);
+            return Ok(result);
         }
-
-        [HttpPut("orders")]
-        public async Task<ActionResult<OrderDto>> UpdateOrder(OrderDto orderDto)
+        [HttpPut("orders/{id:guid}")]
+        public async Task<ActionResult<OrderDto>> UpdateOrder(Guid id, UpdateOrderDto dto, CancellationToken ct)
         {
-            var updatedOrder = await _orderService.UpdateOrderAsync(orderDto);
-            return Ok(updatedOrder);
+            var result = await _mediator.Send(new UpdateOrderCommand(id, dto), ct);
+            return Ok(result);
         }
 
         [HttpDelete("orders/{id:guid}")]
-        public async Task<ActionResult> DeleteOrder(Guid id)
+        public async Task<ActionResult> DeleteOrder(Guid id, CancellationToken ct)
         {
-            var deletedOrder = await _orderService.DeleteOrderAsync(id);
+            var deletedOrder = await _mediator.Send(new DeleteOrderCommand(id), ct);
             return Ok(deletedOrder);
         }
-
     }
 }

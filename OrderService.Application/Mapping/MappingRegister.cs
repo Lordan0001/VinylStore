@@ -1,5 +1,6 @@
 ﻿using Mapster;
-using OrderService.Application.Dto;
+using OrderService.Application.Dto.Order;
+using OrderService.Application.Dto.User;
 using OrderService.Domain.Models;
 
 namespace OrderService.Application.Mapping
@@ -8,11 +9,11 @@ namespace OrderService.Application.Mapping
     {
         public void Register(TypeAdapterConfig config)
         {
-            config.NewConfig<Order, OrderDto>();
-            config.NewConfig<OrderDto, Order>();
+            config.NewConfig<Order, OrderDto>().TwoWays();
+            config.NewConfig<Order, CreateOrderDto>().TwoWays();
+            config.NewConfig<Order, UpdateOrderDto>().TwoWays();
 
-            config.NewConfig<UserDto, User>();
-            config.NewConfig<User, UserDto>();
+            config.NewConfig<User, UserDto>().TwoWays();
 
 
         }

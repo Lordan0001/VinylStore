@@ -1,8 +1,7 @@
-﻿namespace OrderService.Application.Dto
+﻿namespace OrderService.Application.Dto.Order
 {
-    public class OrderDto
+    public class UpdateOrderDto
     {
-        public Guid Id { get; set; }
         public Guid UserId { get; set; }
         public Guid VinylId { get; set; }
         public int Quantity { get; set; }

@@ -1,10 +1,9 @@
 ﻿using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
-using OrderService.Application.Dto;
+using OrderService.Application.Dto.User;
 using OrderService.Application.Interfaces.Repositories;
 using OrderService.Application.Interfaces.Services;
 using OrderService.Domain.Models;
-using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using System.Text;
 using System.Text.Json;
@@ -30,7 +29,7 @@ namespace OrderService.Application.Services.MessageHandlers
             var mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
             var repo = scope.ServiceProvider.GetRequiredService<IUserRepository>();
 
-            var userDto = JsonSerializer.Deserialize<RequestUserDto>(json);
+            var userDto = JsonSerializer.Deserialize<RabbitMqUserDto>(json);
 
             var user = mapper.Map<User>(userDto);
             await repo.CreateUserAsync(user);

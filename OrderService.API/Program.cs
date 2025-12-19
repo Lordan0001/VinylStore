@@ -5,6 +5,7 @@ using OrderService.API.Middleware;
 using OrderService.Application.Interfaces.Repositories;
 using OrderService.Application.Interfaces.Services;
 using OrderService.Application.Options;
+using OrderService.Application.Orders.Queries.GetOrderById;
 using OrderService.Application.Services;
 using OrderService.Application.Services.MessageHandlers;
 using OrderService.Infrastructure.Context;
@@ -13,6 +14,9 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddMediatR(cfg =>
+    cfg.RegisterServicesFromAssembly(typeof(GetOrderByIdQuery).Assembly));
+
 var config = TypeAdapterConfig.GlobalSettings;
 builder.Services.AddSingleton(config);
 builder.Services.AddScoped<IMapper, Mapper>();
@@ -20,9 +24,7 @@ builder.Services.AddScoped<IMapper, Mapper>();
 builder.Services.AddDbContext<MainContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddScoped<IOrderService, OrderService.Application.Services.OrderService>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
-builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection("RabbitMQ"));

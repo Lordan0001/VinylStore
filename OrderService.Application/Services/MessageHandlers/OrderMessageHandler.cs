@@ -1,6 +1,6 @@
 ﻿using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
-using OrderService.Application.Dto;
+using OrderService.Application.Dto.Order;
 using OrderService.Application.Interfaces.Repositories;
 using OrderService.Application.Interfaces.Services;
 using OrderService.Domain.Models;
