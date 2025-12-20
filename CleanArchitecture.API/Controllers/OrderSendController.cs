@@ -16,8 +16,8 @@ namespace ProductService.API.Controllers
         [HttpPost("send")]
         public async Task<IActionResult> Send(CreateOrderRequestDto dto)
         {
-            await _creatinonService.CreateOrderAsync(dto);
-            return Ok("Order sent to RabbitMQ");
+            var msg = await _creatinonService.CreateOrderAsync(dto);
+            return Ok(msg);
         }
     }
 }

@@ -1,10 +1,8 @@
-﻿using MapsterMapper;
+﻿using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using OrderService.Application.Dto.Order;
-using OrderService.Application.Interfaces.Repositories;
 using OrderService.Application.Interfaces.Services;
-using OrderService.Domain.Models;
-using RabbitMQ.Client;
+using OrderService.Application.Orders.Commands.SyncOrder;
 using RabbitMQ.Client.Events;
 using System.Text;
 using System.Text.Json;
@@ -27,12 +25,10 @@ namespace OrderService.Application.Services.MessageHandlers
             var json = Encoding.UTF8.GetString(args.Body.ToArray());
             Console.WriteLine($"[OrderHandler] Received: {json}");
 
-            var repo = scope.ServiceProvider.GetRequiredService<IOrderRepository>();
-            var mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
+            var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 
-            var dto = JsonSerializer.Deserialize<OrderDto>(json);
-            var order = mapper.Map<Order>(dto);
-            await repo.CreateOrderAsync(order);
+            var dto = JsonSerializer.Deserialize<OrderDto>(json) ?? throw new InvalidOperationException("Invalid order payload");
+            await mediator.Send(new SyncOrderCommand(dto));
         }
     }
 }

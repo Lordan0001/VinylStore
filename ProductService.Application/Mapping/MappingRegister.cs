@@ -14,7 +14,7 @@ namespace ProductService.Application.Mapping
             config.NewConfig<Vinyl, VinylDto>().TwoWays();
 
             config.NewConfig<CreateOrderRequestDto, OrderCreatedEvent>()
-                 .Ignore(e => e.OrderId)
+                 .Ignore(e => e.Id)
                  .Ignore(e => e.UnitPrice);
         }
     }

@@ -14,8 +14,6 @@ namespace ProductService.Application.Services
         private readonly IStockRepository _stockRepository;
         private readonly IMapper _mapper;
         private readonly IValidator<StockDto> _validator;
-
-
         public StockService(IStockRepository stockRepository, IMapper mapper, IValidator<StockDto> validator)
         {
             _stockRepository = stockRepository;
@@ -65,10 +63,8 @@ namespace ProductService.Application.Services
             if (!result.IsValid)
                 throw new FluentValidation.ValidationException(string.Join("; ", result.Errors.Select(e => e.ErrorMessage)));
 
-            var existing = await _stockRepository.GetStockByIdAsync(stockDto.Id);
-
-            if (existing == null)
-                throw new NotFoundException($"Stock with id '{stockDto.Id}' not found.");
+            var existing = await _stockRepository.GetStockByIdAsync(stockDto.Id) ??
+                 throw new NotFoundException($"Stock with id '{stockDto.Id}' not found.");
 
             var updatedEntity = _mapper.Map(stockDto, existing);
 
@@ -78,51 +74,10 @@ namespace ProductService.Application.Services
         }
         public async Task<StockDto> DeleteStockAsync(Guid id)
         {
-            var deleted = await _stockRepository.DeleteStockAsync(id);
-
-            if (deleted == null)
-                throw new NotFoundException($"Stock with id '{id}' not found.");
+            var deleted = await _stockRepository.DeleteStockAsync(id) ??
+                 throw new NotFoundException($"Stock with id '{id}' not found.");
 
             return _mapper.Map<StockDto>(deleted);
-        }//
-        public async Task<bool> TryDecreaseAsync(Guid vinylId, int amount)
-        {
-            var stock = await _stockRepository.GetByVinylIdAsync(vinylId);
-
-            if (stock == null)
-                throw new NotFoundException($"Stock for vinyl '{vinylId}' not found.");
-
-            try
-            {
-                stock.DecreaseQuantity(amount);
-            }
-            catch (ArgumentException ex)
-            {
-                throw new DomainException(ex.Message);
-            }
-            catch (InvalidOperationException)
-            {
-                return false;
-            }
-
-            await _stockRepository.UpdateStockAsync(stock);
-            return true;
         }
-
-        public async Task IncreaseAsync(Guid vinylId, int amount)
-        {
-            if (amount <= 0)
-                throw new DomainException("Amount must be > 0");
-
-            var stock = await _stockRepository.GetByVinylIdAsync(vinylId);
-
-            if (stock == null)
-                throw new NotFoundException($"Stock for vinyl '{vinylId}' not found.");
-
-            stock.Quantity += amount;
-
-            await _stockRepository.UpdateStockAsync(stock);
-        }
-
     }
 }

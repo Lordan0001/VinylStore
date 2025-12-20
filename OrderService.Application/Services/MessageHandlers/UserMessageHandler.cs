@@ -1,9 +1,8 @@
-﻿using MapsterMapper;
+﻿using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using OrderService.Application.Dto.User;
-using OrderService.Application.Interfaces.Repositories;
 using OrderService.Application.Interfaces.Services;
-using OrderService.Domain.Models;
+using OrderService.Application.Users.Commands.SyncUser;
 using RabbitMQ.Client.Events;
 using System.Text;
 using System.Text.Json;
@@ -26,13 +25,10 @@ namespace OrderService.Application.Services.MessageHandlers
             var json = Encoding.UTF8.GetString(args.Body.ToArray());
             Console.WriteLine($"[UserHandler] Received: {json}");
 
-            var mapper = scope.ServiceProvider.GetRequiredService<IMapper>();
-            var repo = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+            var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 
-            var userDto = JsonSerializer.Deserialize<RabbitMqUserDto>(json);
-
-            var user = mapper.Map<User>(userDto);
-            await repo.CreateUserAsync(user);
+            var userDto = JsonSerializer.Deserialize<UserDto>(json) ?? throw new InvalidOperationException("Invalid user payload");
+            await mediator.Send(new SyncUserCommand(userDto));
         }
     }
 }

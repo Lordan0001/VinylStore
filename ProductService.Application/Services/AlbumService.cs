@@ -25,7 +25,8 @@ namespace ProductService.Application.Services
 
         public async Task<AlbumDto> GetAlbumByIdAsync(Guid id)
         {
-            var album = await _albumRepository.GetAlbumByIdAsync(id) ?? throw new NotFoundException($"Album with id '{id}' was not found.");
+            var album = await _albumRepository.GetAlbumByIdAsync(id) ??
+                throw new NotFoundException($"Album with id '{id}' was not found.");
 
             return _mapper.Map<AlbumDto>(album);
         }
@@ -53,7 +54,8 @@ namespace ProductService.Application.Services
             if (!result.IsValid)
                 throw new FluentValidation.ValidationException(string.Join("; ", result.Errors.Select(e => e.ErrorMessage)));
 
-            var existing = await _albumRepository.GetAlbumByIdAsync(albumDto.Id) ?? throw new NotFoundException($"'{albumDto.Id}' was not found.");
+            var existing = await _albumRepository.GetAlbumByIdAsync(albumDto.Id) ?? 
+                throw new NotFoundException($"'{albumDto.Id}' was not found.");
 
             _mapper.Map(albumDto, existing);
             var updatedAlbum = await _albumRepository.UpdateAlbumAsync(existing);

@@ -14,8 +14,6 @@ namespace OrderService.Application.Mapping
             config.NewConfig<Order, UpdateOrderDto>().TwoWays();
 
             config.NewConfig<User, UserDto>().TwoWays();
-
-
         }
     }
 }

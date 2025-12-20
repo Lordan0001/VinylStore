@@ -2,8 +2,9 @@
 using ProductService.Application.Dto;
 using ProductService.Application.Exceptions;
 using ProductService.Application.Interfaces.Repositories;
+using ProductService.Application.Interfaces.Services;
 
-namespace ProductService.Application.Interfaces.Services
+namespace ProductService.Application.Services
 {
     public class OrderCreationService : IOrderCreationService
     {
@@ -12,7 +13,8 @@ namespace ProductService.Application.Interfaces.Services
         private readonly IRabbitMqPublisher _publisher;
         private readonly IMapper _mapper;
 
-        public OrderCreationService(IVinylRepository vinylRepo, IStockRepository stockRepo, IRabbitMqPublisher publisher, IMapper mapper)
+        public OrderCreationService(IVinylRepository vinylRepo, IStockRepository stockRepo,
+            IRabbitMqPublisher publisher, IMapper mapper)
         {
             _vinylRepo = vinylRepo;
             _stockRepo = stockRepo;
@@ -39,12 +41,12 @@ namespace ProductService.Application.Interfaces.Services
 
             var orderId = Guid.NewGuid();
             var orderEvent = _mapper.Map<OrderCreatedEvent>(dto);
-            orderEvent.OrderId = orderId;
+            orderEvent.Id = orderId;
             orderEvent.UnitPrice = vinyl.Price;
 
             await _publisher.PublishAsync(orderEvent);
 
-            return "Order send id: " + orderId;
+            return "Order send to RabbitMQ id: " + orderId;
         }
     }
 }

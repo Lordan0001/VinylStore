@@ -3,7 +3,6 @@ using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using OrderService.API.Middleware;
 using OrderService.Application.Interfaces.Repositories;
-using OrderService.Application.Interfaces.Services;
 using OrderService.Application.Options;
 using OrderService.Application.Orders.Queries.GetOrderById;
 using OrderService.Application.Services;

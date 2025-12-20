@@ -1,10 +1,8 @@
 using FluentValidation;
-using FluentValidation.AspNetCore;
 using Mapster;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using ProductService.API.Middleware;
-using ProductService.Application.Dto;
 using ProductService.Application.Interfaces.Repositories;
 using ProductService.Application.Interfaces.Services;
 using ProductService.Application.Options;
