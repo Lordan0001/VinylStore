@@ -21,6 +21,7 @@ namespace OrderService.Application.Orders.Commands.CreateOrder
         {
             var entity = _mapper.Map<Order>(cmd.Order);
             var created = await _repo.CreateOrderAsync(entity);
+
             return _mapper.Map<OrderDto>(created);
         }
     }

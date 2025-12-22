@@ -1,6 +1,7 @@
 ﻿using MapsterMapper;
 using MediatR;
 using OrderService.Application.Dto.Order;
+using OrderService.Application.Exceptions;
 using OrderService.Application.Interfaces.Repositories;
 
 namespace OrderService.Application.Orders.Queries.GetOrderById
@@ -19,7 +20,7 @@ namespace OrderService.Application.Orders.Queries.GetOrderById
         public async Task<OrderDto> Handle(GetOrderByIdQuery query, CancellationToken ct)
         {
             var order = await _repo.GetOrderByIdAsync(query.Id)
-                         ?? throw new KeyNotFoundException($"Order {query.Id} not found");
+                         ?? throw new NotFoundException("Order", query.Id);
 
             return _mapper.Map<OrderDto>(order);
         }

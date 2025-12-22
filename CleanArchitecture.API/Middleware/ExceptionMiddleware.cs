@@ -2,7 +2,6 @@
 using ProductService.Application.Exceptions;
 using System.Net;
 using System.Text.Json;
-using ValidationException = ProductService.Application.Exceptions.ValidationException;
 
 namespace ProductService.API.Middleware
 {
@@ -37,8 +36,9 @@ namespace ProductService.API.Middleware
             var statusCode = ex switch
             {
                 NotFoundException => HttpStatusCode.NotFound,
-                ValidationException => HttpStatusCode.BadRequest,
-                ArgumentException => HttpStatusCode.BadRequest,
+                DomainValidationException => HttpStatusCode.BadRequest,
+                BusinessRuleException => HttpStatusCode.BadRequest,
+                DatabaseOperationException => HttpStatusCode.Conflict,
                 DbUpdateConcurrencyException => HttpStatusCode.Conflict,
                 DbUpdateException => HttpStatusCode.InternalServerError,
                 _ => HttpStatusCode.InternalServerError
@@ -46,9 +46,11 @@ namespace ProductService.API.Middleware
 
             var response = new
             {
+                type = $"https://httpstatuses.com/{(int)statusCode}",
                 title = ex.GetType().Name,
                 status = (int)statusCode,
-                detail = _env.IsDevelopment() ? ex.Message : "An unexpected error occurred"
+                detail = _env.IsDevelopment() ? ex.Message : "An unexpected error occurred",
+                traceId = context.TraceIdentifier
             };
 
             context.Response.StatusCode = (int)statusCode;
@@ -58,4 +60,3 @@ namespace ProductService.API.Middleware
         }
     }
 }
-

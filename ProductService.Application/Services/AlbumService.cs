@@ -1,10 +1,10 @@
 ﻿using FluentValidation;
-using FluentValidation.Results;
 using MapsterMapper;
 using ProductService.Application.Dto;
 using ProductService.Application.Exceptions;
 using ProductService.Application.Interfaces.Repositories;
 using ProductService.Application.Interfaces.Services;
+using ProductService.Application.Validation;
 using ProductService.Domain.Models;
 
 namespace ProductService.Application.Services
@@ -15,7 +15,6 @@ namespace ProductService.Application.Services
         private readonly IMapper _mapper;
         private readonly IValidator<AlbumDto> _validator;
 
-
         public AlbumService(IAlbumRepository albumRepository, IMapper mapper, IValidator<AlbumDto> validator)
         {
             _albumRepository = albumRepository;
@@ -25,8 +24,8 @@ namespace ProductService.Application.Services
 
         public async Task<AlbumDto> GetAlbumByIdAsync(Guid id)
         {
-            var album = await _albumRepository.GetAlbumByIdAsync(id) ??
-                throw new NotFoundException($"Album with id '{id}' was not found.");
+            var album = await _albumRepository.GetAlbumByIdAsync(id)
+                ?? throw new NotFoundException("Album", id);
 
             return _mapper.Map<AlbumDto>(album);
         }
@@ -39,9 +38,7 @@ namespace ProductService.Application.Services
 
         public async Task<AlbumDto> CreateAlbumAsync(AlbumDto albumDto)
         {
-            ValidationResult result = await _validator.ValidateAsync(albumDto);
-            if (!result.IsValid)
-                throw new FluentValidation.ValidationException(string.Join("; ", result.Errors.Select(e => e.ErrorMessage)));
+            ValidationGuard.Validate(albumDto, _validator);
 
             var album = _mapper.Map<Album>(albumDto);
             var createdAlbum = await _albumRepository.CreateAlbumAsync(album);
@@ -50,21 +47,21 @@ namespace ProductService.Application.Services
 
         public async Task<AlbumDto> UpdateAlbumAsync(AlbumDto albumDto)
         {
-            ValidationResult result = await _validator.ValidateAsync(albumDto);
-            if (!result.IsValid)
-                throw new FluentValidation.ValidationException(string.Join("; ", result.Errors.Select(e => e.ErrorMessage)));
+            ValidationGuard.Validate(albumDto, _validator);
 
-            var existing = await _albumRepository.GetAlbumByIdAsync(albumDto.Id) ?? 
-                throw new NotFoundException($"'{albumDto.Id}' was not found.");
+            var existing = await _albumRepository.GetAlbumByIdAsync(albumDto.Id)
+                ?? throw new NotFoundException("Album", albumDto.Id);
 
             _mapper.Map(albumDto, existing);
             var updatedAlbum = await _albumRepository.UpdateAlbumAsync(existing);
+
             return _mapper.Map<AlbumDto>(updatedAlbum);
         }
 
         public async Task<AlbumDto> DeleteAlbumAsync(Guid id)
         {
-            var deletedAlbum = await _albumRepository.DeleteAlbumAsync(id);
+            var deletedAlbum = await _albumRepository.DeleteAlbumAsync(id)
+                  ?? throw new NotFoundException("Album", id);
 
             return _mapper.Map<AlbumDto>(deletedAlbum);
         }

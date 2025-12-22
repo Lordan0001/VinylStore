@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using OrderService.Application.Exceptions;
 using OrderService.Application.Interfaces.Repositories;
 using OrderService.Domain.Models;
 using OrderService.Infrastructure.Context;
@@ -21,29 +22,50 @@ namespace OrderService.Infrastructure.Repositories
 
         public async Task<User> GetUserByIdAsync(Guid id)
         {
-            return await _context.Users.FirstOrDefaultAsync(o => o.Id == id);
+            return await _context.Users.FindAsync(id);
         }
 
         public async Task<User> CreateUserAsync(User user)
         {
-            await _context.Users.AddAsync(user);
-            await _context.SaveChangesAsync();
-            return user;
+            try
+            {
+                await _context.Users.AddAsync(user);
+                await _context.SaveChangesAsync();
+                return user;
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new DatabaseOperationException("CreateUser", ex);
+            }
         }
 
         public async Task<User> UpdateUserAsync(User user)
         {
-            _context.Users.Update(user);
-            await _context.SaveChangesAsync();
-            return user;
+            try
+            {
+                _context.Users.Update(user);
+                await _context.SaveChangesAsync();
+                return user;
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new DatabaseOperationException("UpdateUser", ex);
+            }
         }
 
         public async Task<User> DeleteUserAsync(Guid id)
         {
-            var user = await _context.Users.FindAsync(id);
-            _context.Users.Remove(user);
-            await _context.SaveChangesAsync();
-            return user;
+            try
+            {
+                var user = await _context.Users.FindAsync(id);
+                _context.Users.Remove(user);
+                await _context.SaveChangesAsync();
+                return user;
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new DatabaseOperationException("DeleteUser", ex);
+            }
         }
 
     }

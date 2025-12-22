@@ -1,10 +1,10 @@
 ﻿using FluentValidation;
-using FluentValidation.Results;
 using MapsterMapper;
 using ProductService.Application.Dto;
 using ProductService.Application.Exceptions;
 using ProductService.Application.Interfaces.Repositories;
 using ProductService.Application.Interfaces.Services;
+using ProductService.Application.Validation;
 using ProductService.Domain.Models;
 
 namespace ProductService.Application.Services
@@ -28,30 +28,26 @@ namespace ProductService.Application.Services
         }
         public async Task<StockDto> GetStockByIdAsync(Guid vinylId)
         {
-            var stock = await _stockRepository.GetStockByIdAsync(vinylId);
-
-            if (stock == null)
-                throw new NotFoundException($"Stock for vinyl '{vinylId}' not found.");
+            var stock = await _stockRepository.GetStockByIdAsync(vinylId)
+                ?? throw new NotFoundException("Stock", vinylId);
 
             return _mapper.Map<StockDto>(stock);
         }
         public async Task<StockDto> GetByVinylIdAsync(Guid vinylId)
         {
-            var stock = await _stockRepository.GetByVinylIdAsync(vinylId);
-
-            if (stock == null)
-                throw new NotFoundException($"Stock for vinyl '{vinylId}' not found.");
+            var stock = await _stockRepository.GetByVinylIdAsync(vinylId)
+                ?? throw new NotFoundException("Stock", vinylId);
 
             return _mapper.Map<StockDto>(stock);
         }
         public async Task<StockDto> CreateStockAsync(StockDto stockDto)
         {
-            ValidationResult result = await _validator.ValidateAsync(stockDto);
-            if (!result.IsValid)
-                throw new FluentValidation.ValidationException(string.Join("; ", result.Errors.Select(e => e.ErrorMessage)));
+            ValidationGuard.Validate(stockDto, _validator);
+
+            if (stockDto.Quantity < 0)
+                throw new BusinessRuleException("Stock quantity cannot be negative");
 
             var stock = _mapper.Map<Stock>(stockDto);
-
             var created = await _stockRepository.CreateStockAsync(stock);
 
             return _mapper.Map<StockDto>(created);
@@ -59,25 +55,26 @@ namespace ProductService.Application.Services
 
         public async Task<StockDto> UpdateStockAsync(StockDto stockDto)
         {
-            ValidationResult result = await _validator.ValidateAsync(stockDto);
-            if (!result.IsValid)
-                throw new FluentValidation.ValidationException(string.Join("; ", result.Errors.Select(e => e.ErrorMessage)));
+            ValidationGuard.Validate(stockDto, _validator);
 
-            var existing = await _stockRepository.GetStockByIdAsync(stockDto.Id) ??
-                 throw new NotFoundException($"Stock with id '{stockDto.Id}' not found.");
+            var existing = await _stockRepository.GetStockByIdAsync(stockDto.Id)
+                ?? throw new NotFoundException("Stock", stockDto.Id);
 
-            var updatedEntity = _mapper.Map(stockDto, existing);
+            if (stockDto.Quantity < 0)
+                throw new BusinessRuleException("Stock quantity cannot be negative");
 
-            var updated = await _stockRepository.UpdateStockAsync(updatedEntity);
+            _mapper.Map(stockDto, existing);
+            var updated = await _stockRepository.UpdateStockAsync(existing);
 
             return _mapper.Map<StockDto>(updated);
         }
         public async Task<StockDto> DeleteStockAsync(Guid id)
         {
-            var deleted = await _stockRepository.DeleteStockAsync(id) ??
-                 throw new NotFoundException($"Stock with id '{id}' not found.");
+            var deleted = await _stockRepository.DeleteStockAsync(id)
+                ?? throw new NotFoundException("Stock", id);
 
             return _mapper.Map<StockDto>(deleted);
         }
+
     }
 }

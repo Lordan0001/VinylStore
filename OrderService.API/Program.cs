@@ -1,10 +1,13 @@
+using FluentValidation;
 using Mapster;
 using MapsterMapper;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using OrderService.API.Middleware;
 using OrderService.Application.Interfaces.Repositories;
 using OrderService.Application.Options;
 using OrderService.Application.Orders.Queries.GetOrderById;
+using OrderService.Application.Orders.Validation;
 using OrderService.Application.Services;
 using OrderService.Application.Services.MessageHandlers;
 using OrderService.Infrastructure.Context;
@@ -31,8 +34,11 @@ builder.Services.AddSingleton<OrderMessageHandler>();
 builder.Services.AddSingleton<UserMessageHandler>();
 builder.Services.AddHostedService<RabbitMqConsumer>();
 
+
 builder.Services.AddControllers();
 
+builder.Services.AddValidatorsFromAssemblyContaining<CreateOrderCommandValidator>();
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

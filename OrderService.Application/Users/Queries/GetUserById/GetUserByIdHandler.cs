@@ -1,6 +1,7 @@
 ﻿using MapsterMapper;
 using MediatR;
 using OrderService.Application.Dto.User;
+using OrderService.Application.Exceptions;
 using OrderService.Application.Interfaces.Repositories;
 
 namespace OrderService.Application.Users.Queries.GetUserById
@@ -16,8 +17,8 @@ namespace OrderService.Application.Users.Queries.GetUserById
         }
         public async Task<UserDto> Handle(GetUserByIdQuery request, CancellationToken cancellationToken)
         {
-            var user = await _userRepository.GetUserByIdAsync(request.Id) ??
-                throw new KeyNotFoundException($"User {request.Id} not found");
+            var user = await _userRepository.GetUserByIdAsync(request.Id)
+                ?? throw new NotFoundException("User", request.Id);
 
             return _mapper.Map<UserDto>(user);
         }

@@ -25,16 +25,16 @@ namespace ProductService.Application.Services
         public async Task<string> CreateOrderAsync(CreateOrderRequestDto dto)
         {
             var vinyl = await _vinylRepo.GetVinylByIdAsync(dto.VinylId)
-                ?? throw new NotFoundException("Vinyl not found");
+                ?? throw new NotFoundException("Vinyl", dto.VinylId);
 
             if (dto.Quantity <= 0)
-                throw new ValidationException("Quantity must be greater than 0");
+                throw new BusinessRuleException("Quantity must be greater than 0");
 
             var stock = await _stockRepo.GetByVinylIdAsync(dto.VinylId)
-                ?? throw new NotFoundException("Stock record not found");
+                ?? throw new NotFoundException("Stock", dto.VinylId);
 
             if (stock.Quantity < dto.Quantity)
-                throw new ValidationException("Not enough stock");
+                throw new BusinessRuleException("Not enough stock to fulfill the order");
 
             stock.Quantity -= dto.Quantity;
             await _stockRepo.UpdateStockAsync(stock);

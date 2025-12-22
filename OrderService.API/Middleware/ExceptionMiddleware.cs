@@ -1,6 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 using OrderService.Application.Exceptions;
-using System.ComponentModel.DataAnnotations;
 using System.Net;
 using System.Text.Json;
 
@@ -10,13 +10,11 @@ namespace OrderService.API.Middleware
     {
         private readonly RequestDelegate _next;
         private readonly ILogger<ExceptionMiddleware> _logger;
-        private readonly IHostEnvironment _env;
 
-        public ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger, IHostEnvironment env)
+        public ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
         {
             _next = next;
             _logger = logger;
-            _env = env;
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -27,32 +25,47 @@ namespace OrderService.API.Middleware
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unhandled exception occurred: {Message}", ex.Message);
                 await HandleExceptionAsync(context, ex);
             }
         }
 
         private Task HandleExceptionAsync(HttpContext context, Exception ex)
         {
-            var statusCode = ex switch
+            HttpStatusCode statusCode = ex switch
             {
-                NotFoundException => HttpStatusCode.NotFound,
                 ValidationException => HttpStatusCode.BadRequest,
-                ArgumentException => HttpStatusCode.BadRequest,
+                NotFoundException => HttpStatusCode.NotFound,
+                BusinessRuleException => HttpStatusCode.BadRequest,
+                DatabaseOperationException => HttpStatusCode.Conflict,
                 DbUpdateConcurrencyException => HttpStatusCode.Conflict,
-                DbUpdateException => HttpStatusCode.InternalServerError,
+                DbUpdateException => HttpStatusCode.Conflict,
                 _ => HttpStatusCode.InternalServerError
             };
 
+            _logger.LogError(ex, "Exception caught: {Type}", ex.GetType().Name);
+
             var response = new
             {
+                type = $"https://httpstatuses.com/{(int)statusCode}",
                 title = ex.GetType().Name,
                 status = (int)statusCode,
-                detail = _env.IsDevelopment() ? ex.Message : "An unexpected error occurred"
+                detail = ex.Message,
+                errors = ex is ValidationException validationEx
+                    ? validationEx.Errors
+                        .GroupBy(e => e.PropertyName)
+                        .ToDictionary(
+                            g => g.Key,
+                            g => g.Select(e => e.ErrorMessage).ToArray()
+                        )
+                    : new Dictionary<string, string[]>(), 
+                operation = ex is DatabaseOperationException dbOpEx
+                    ? dbOpEx.Operation
+                    : string.Empty,
+                traceId = context.TraceIdentifier
             };
 
-            context.Response.StatusCode = (int)statusCode;
             context.Response.ContentType = "application/json";
+            context.Response.StatusCode = (int)statusCode;
 
             return context.Response.WriteAsync(JsonSerializer.Serialize(response));
         }

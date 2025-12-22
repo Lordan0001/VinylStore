@@ -1,6 +1,7 @@
 ﻿using MapsterMapper;
 using MediatR;
 using OrderService.Application.Dto.Order;
+using OrderService.Application.Exceptions;
 using OrderService.Application.Interfaces.Repositories;
 
 namespace OrderService.Application.Orders.Commands.UpdateOrder
@@ -19,7 +20,7 @@ namespace OrderService.Application.Orders.Commands.UpdateOrder
         public async Task<OrderDto> Handle(UpdateOrderCommand cmd, CancellationToken ct)
         {
             var existing = await _repo.GetOrderByIdAsync(cmd.Id)
-                          ?? throw new KeyNotFoundException($"Order {cmd.Id} not found");
+                          ?? throw new NotFoundException("Order", cmd.Id);
 
             existing.Quantity = cmd.Order.Quantity;            //new "safer" aproach
             existing.UnitPrice = cmd.Order.UnitPrice;

@@ -1,6 +1,7 @@
 ﻿using MapsterMapper;
 using MediatR;
 using OrderService.Application.Dto.User;
+using OrderService.Application.Exceptions;
 using OrderService.Application.Interfaces.Repositories;
 
 namespace OrderService.Application.Users.Commands.DeleteUser
@@ -17,7 +18,7 @@ namespace OrderService.Application.Users.Commands.DeleteUser
         public async Task<UserDto> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
         {
             var deletedUser = await _userRepository.DeleteUserAsync(request.Id)
-                    ?? throw new KeyNotFoundException($"User {request.Id} not found");
+                ?? throw new NotFoundException("User", request.Id);
 
             return _mapper.Map<UserDto>(deletedUser);
         }

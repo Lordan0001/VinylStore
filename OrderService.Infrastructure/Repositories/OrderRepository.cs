@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using OrderService.Application.Exceptions;
 using OrderService.Application.Interfaces.Repositories;
 using OrderService.Domain.Models;
 using OrderService.Infrastructure.Context;
@@ -22,29 +23,51 @@ namespace OrderService.Infrastructure.Repositories
 
         public async Task<Order> GetOrderByIdAsync(Guid id)
         {
-            return await _context.Orders.FirstOrDefaultAsync(o => o.Id == id);
+            return await _context.Orders.FindAsync(id);
         }
 
         public async Task<Order> CreateOrderAsync(Order order)
         {
-            await _context.Orders.AddAsync(order);
-            await _context.SaveChangesAsync();
-            return order;
+            try
+            {
+                await _context.Orders.AddAsync(order);
+                await _context.SaveChangesAsync();
+                return order;
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new DatabaseOperationException("CreateOrder", ex);
+            }
         }
 
         public async Task<Order> UpdateOrderAsync(Order order)
         {
-            _context.Orders.Update(order);
-            await _context.SaveChangesAsync();
-            return order;
+            try
+            {
+                _context.Orders.Update(order);
+                await _context.SaveChangesAsync();
+                return order;
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new DatabaseOperationException("UpdateOrder", ex);
+            }
         }
 
         public async Task<Order> DeleteOrderAsync(Guid id)
         {
-            var order = await _context.Orders.FindAsync(id);
-            _context.Orders.Remove(order);
-            await _context.SaveChangesAsync();
-            return order;
+            try
+            {
+                var order = await _context.Orders.FindAsync(id);
+                _context.Orders.Remove(order);
+                await _context.SaveChangesAsync();
+                return order;
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new DatabaseOperationException("DeleteOrder", ex);
+            }
+
         }
     }
 }
