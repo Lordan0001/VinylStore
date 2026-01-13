@@ -39,6 +39,7 @@ namespace ProductService.API.Middleware
                 DomainValidationException => HttpStatusCode.BadRequest,
                 BusinessRuleException => HttpStatusCode.BadRequest,
                 DatabaseOperationException => HttpStatusCode.Conflict,
+                InfrastructureOperationException => HttpStatusCode.InternalServerError,
                 DbUpdateConcurrencyException => HttpStatusCode.Conflict,
                 DbUpdateException => HttpStatusCode.InternalServerError,
                 _ => HttpStatusCode.InternalServerError

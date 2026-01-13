@@ -6,7 +6,18 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Configuration.AddJsonFile("ocelot.json", optional: false, reloadOnChange: true);
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReactApp",
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:5173")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        });
+});
+
+builder.Configuration.AddOcelot("ocelot", builder.Environment);
 
 var key = builder.Configuration["Jwt:Key"];
 var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
@@ -38,6 +49,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseCors("AllowReactApp");
 
 await app.UseOcelot();
 

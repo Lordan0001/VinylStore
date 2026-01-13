@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ProductService.Application.Dto;
 using ProductService.Application.Interfaces.Services;
 
@@ -29,6 +30,7 @@ namespace ProductService.API.Controllers
             return Ok(artists);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("artists")]
         public async Task<ActionResult<ArtistDto>> CreateArtist(ArtistDto artistDto)
         {
@@ -36,6 +38,7 @@ namespace ProductService.API.Controllers
             return Ok(createdArtist);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("artists")]
         public async Task<ActionResult<ArtistDto>> UpdateArtist(ArtistDto artistDto)
         {
@@ -43,6 +46,7 @@ namespace ProductService.API.Controllers
             return Ok(updatedArtist);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("artists/{id:guid}")]
         public async Task<ActionResult> DeleteArtist(Guid id)
         {

@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OrderService.Application.Dto.Order;
 using OrderService.Application.Orders.Commands.CreateOrder;
@@ -19,6 +20,7 @@ namespace OrderService.API.Controllers
             _mediator = mediator;
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("orders/{id:guid}")]
         public async Task<ActionResult<OrderDto>> GetOrderById(Guid id, CancellationToken ct)
         {
@@ -26,6 +28,7 @@ namespace OrderService.API.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("orders")]
         public async Task<ActionResult<List<OrderDto>>> GetAllOrders(CancellationToken ct)
         {
@@ -33,12 +36,15 @@ namespace OrderService.API.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("orders")]
         public async Task<ActionResult<OrderDto>> CreateOrder(CreateOrderDto dto, CancellationToken ct)
         {
             var result = await _mediator.Send(new CreateOrderCommand(dto), ct);
             return Ok(result);
         }
+
+        [Authorize(Roles = "Admin")]
         [HttpPut("orders/{id:guid}")]
         public async Task<ActionResult<OrderDto>> UpdateOrder(Guid id, UpdateOrderDto dto, CancellationToken ct)
         {
@@ -46,6 +52,7 @@ namespace OrderService.API.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("orders/{id:guid}")]
         public async Task<ActionResult> DeleteOrder(Guid id, CancellationToken ct)
         {

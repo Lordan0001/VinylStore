@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ProductService.Application.Dto;
 using ProductService.Application.Interfaces.Services;
 
@@ -29,6 +30,7 @@ namespace ProductService.API.Controllers
             return Ok(stocks);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("stocks")]
         public async Task<ActionResult<StockDto>> CreateStock(StockDto stockDto)
         {
@@ -36,6 +38,7 @@ namespace ProductService.API.Controllers
             return Ok(createdStock);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("stocks")]
         public async Task<ActionResult<StockDto>> UpdateStock(StockDto stockDto)
         {
@@ -43,20 +46,12 @@ namespace ProductService.API.Controllers
             return Ok(updatedStock);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("stocks/{id:guid}")]
         public async Task<ActionResult> DeleteStock(Guid id)
         {
             var deletedStock = await _stockService.DeleteStockAsync(id);
             return Ok(deletedStock);
         }
-
-        //[HttpPost("stocks/reserve")]
-        //public async Task<ActionResult<bool>> ReserveStock([FromBody] ReserveStockRequestDto request)
-        //{
-        //    var result = await _stockService.TryReserve(request.VinylId, request.Amount);
-        //    if (!result)
-        //        return BadRequest("Not enough stock available.");
-        //    return Ok(true);
-        //}
     }
 }

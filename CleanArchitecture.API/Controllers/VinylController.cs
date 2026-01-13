@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ProductService.Application.Dto;
 using ProductService.Application.Interfaces.Services;
 
@@ -29,6 +30,7 @@ namespace ProductService.API.Controllers
             return Ok(vinyls);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("vinyls")]
         public async Task<ActionResult<VinylDto>> CreateVinyl(VinylDto vinylDto)
         {
@@ -36,6 +38,7 @@ namespace ProductService.API.Controllers
             return Ok(createdVinyl);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("vinyls")]
         public async Task<ActionResult<VinylDto>> UpdateVinyl(VinylDto vinylDto)
         {
@@ -43,6 +46,7 @@ namespace ProductService.API.Controllers
             return Ok(updatedVinyl);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("vinyls/{id:guid}")]
         public async Task<ActionResult> DeleteVinyl(Guid id)
         {

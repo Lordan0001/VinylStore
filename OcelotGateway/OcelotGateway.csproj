@@ -15,4 +15,6 @@
     <PackageReference Include="Ocelot" Version="24.0.1" />
   </ItemGroup>
 
+  <ProjectExtensions><VisualStudio><UserProperties /></VisualStudio></ProjectExtensions>
+
 </Project>

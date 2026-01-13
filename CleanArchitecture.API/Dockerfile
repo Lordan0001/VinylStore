@@ -30,4 +30,5 @@ RUN dotnet publish "./ProductService.API.csproj" -c $BUILD_CONFIGURATION -o /app
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+COPY CleanArchitecture.API/wwwroot/images /app/wwwroot/images
 ENTRYPOINT ["dotnet", "ProductService.API.dll"]
